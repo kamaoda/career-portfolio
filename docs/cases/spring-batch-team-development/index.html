@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Spring Batch開発チームの運営と若手メンバーの育成 | ポートフォリオ</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Spring Batch開発チームの運営と若手メンバーの育成" />
+<meta property="og:locale" content="ja" />
+<meta name="description" content="約4名のリモートチームで、実装経験の浅いメンバーにファイル出力からDB更新まで段階的に任せ、設計書に沿った実装と結合テストを支援した事例。" />
+<meta property="og:description" content="約4名のリモートチームで、実装経験の浅いメンバーにファイル出力からDB更新まで段階的に任せ、設計書に沿った実装と結合テストを支援した事例。" />
+<link rel="canonical" href="https://kamaoda.github.io/career-portfolio/cases/spring-batch-team-development/" />
+<meta property="og:url" content="https://kamaoda.github.io/career-portfolio/cases/spring-batch-team-development/" />
+<meta property="og:site_name" content="ポートフォリオ" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Spring Batch開発チームの運営と若手メンバーの育成" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"約4名のリモートチームで、実装経験の浅いメンバーにファイル出力からDB更新まで段階的に任せ、設計書に沿った実装と結合テストを支援した事例。","headline":"Spring Batch開発チームの運営と若手メンバーの育成","url":"https://kamaoda.github.io/career-portfolio/cases/spring-batch-team-development/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/career-portfolio/assets/css/style.css?v=">
+    <link rel="stylesheet" href="/career-portfolio/assets/css/site.css">
+
+<link rel="stylesheet" href="/career-portfolio/assets/vendor/photoswipe/photoswipe.css">
+<link rel="stylesheet" href="/career-portfolio/assets/css/case-study.css">
+<script type="module" src="/career-portfolio/assets/js/image-viewer.js"></script>
+
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <div class="wrapper">
+      <header>
+        <p class="site-title"><a href="/career-portfolio/">ポートフォリオ</a></p>
+
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+      </header>
+      <main id="main" tabindex="-1">
+        
+        
+        
+        
+          
+            
+              <article class="case-study">
+  <h1 id="spring-batch開発チームの運営と若手メンバーの育成">Spring Batch開発チームの運営と若手メンバーの育成</h1>
+
+<p>損害保険システムの追加開発で、4名前後のリモート開発チームのリーダーを務めました。メンバーによって開発経験に差があったため、技術の習得にかかる時間も考慮してスケジュールを立て、若手には少しずつ難度の高い機能を任せました。チームとしては納期に余裕を持って担当機能を完成させ、若手もSpring Batchの実装から結合テストまでを担当できるようになりました。</p>
+
+<h2 id="チームの構成と私の役割">チームの構成と私の役割</h2>
+
+<p>2022年3月から2023年3月まで、損害保険の契約情報を外部システムと連携するバッチの追加開発を担当しました。チームには、COBOLでの開発経験が豊富なメンバーと、テスト工程を中心に経験してきた若手がいました。</p>
+
+<p>チームリーダーとして、作業の割り振り、スケジュール作成、進捗管理、設計・コードレビューを担当しました。私自身も、契約履歴を再構成するSQLなどを設計・実装していました。</p>
+
+<h2 id="習得にかかる時間を織り込んだ作業分担">工数の見積もりと進捗に応じた作業分担</h2>
+
+<p>若手の担当機能の工数を見積もる際には、JavaやSQL、Spring Batchについて、自分で調べたり試したりする時間も含めました。一方、ベテランメンバーには機能開発に加えてレビューも分担してもらいました。私自身は、複雑な機能や共通部品の設計・実装も担当しました。</p>
+
+<p>進捗管理では、毎日作業内容を報告してもらい、退勤前には各自の作業ブランチをリモートリポジトリにプッシュしてもらいました。日次報告とコードの変更内容を照らし合わせ、Googleスプレッドシートで管理していた予定に対して、どこまで作業が進んでいるかを確認しました。</p>
+
+<p>進捗に応じて作業分担も変更しました。例えば、私が担当していた機能の実装が予定より長引いたときには、自分の担当分を終えていたベテランメンバーに一部の機能を引き受けてもらいました。</p>
+
+<h2 id="最初のstepをどこまで一緒に作るか">実装経験に応じた機能の割り振りと技術支援</h2>
+
+<p>Javaの実装経験が浅いメンバーに最初に任せたのは、DBから読み込んだデータを加工してファイルに出力するStepです。</p>
+
+<p>DBを更新する処理の場合、実装した処理が正しく動いたかを確かめるには、更新結果を調べるSQLも必要になります。一方、ファイル出力であれば、出力したファイルを開いて、意図したとおりにデータが加工されているかをすぐに確認できます。比較的とっつきやすい処理から任せることで、JavaやSpring Batchの実装に慣れてもらうことを意図しました。</p>
+
+<p>担当機能が業務上必要な理由を説明したうえで、Reader・Processor・Writerを含むStep全体を実装してもらいました。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">処理</span></th>
+      <th>最初に任せたStepでの役割</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">Reader</span></td>
+      <td>SQLでDBから対象のレコードを読み込む</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">Processor</span></td>
+      <td>読み込んだデータを出力用に加工する</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">Writer</span></td>
+      <td>加工した結果をファイルに書き出す</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>実装に慣れていないメンバーには、まず実装例を示し、その続きを自分で実装してもらう形で支援しました。例えば、メンバーがReaderでSQLの検索結果を受け取る実装に苦戦していたときは、私がReaderクラスとSQLのひな形を作り、検索結果を格納するDTOにはフィールドを一つだけ定義しました。残りの項目は、その一つを手がかりに本人に追加してもらいました。</p>
+
+<p>JavaとSpring Batchの実装に慣れてきた段階で、DBから読み込んだデータを別のテーブルに書き込むStepも任せ、担当する機能を広げました。</p>
+
+<p>結合テストについては、私がテスト方針を定め、1機能分のバッチ処理とJUnit・DbUnitを用いたテストコードを先行して実装しました。メンバーにはその実装例を参考に、自分の担当機能の結合テストコードも作成してもらいました。</p>
+
+<h2 id="レビューでは問題が起きる条件と直し方を伝える">コードレビューでの技術指導</h2>
+
+<p>コードレビューで問題のある実装を見つけたときは、修正方法とあわせて、どのような条件で不具合が起きるかを説明しました。</p>
+
+<p>例えば、SpringのシングルトンBeanで、あるメソッドが処理中のデータをインスタンス変数に保存し、別のメソッドがその値を読み出している箇所がありました。</p>
+
+<p>一つの処理だけを順に追うと問題はないように見えますが、同じインスタンスを二つの処理が並行して使うと、後から実行した処理が値を上書きしてしまうことがあります。例えば、次のような実行順序で不具合が起きることを説明しました。</p>
+
+<ol>
+  <li>処理Aがインスタンス変数に値を保存する。</li>
+  <li>処理Aがその値を読み出す前に、処理Bが同じ変数に別の値を保存する。</li>
+  <li>処理Aが読み出すのは、処理Bが保存した値になってしまう。</li>
+</ol>
+
+<p>このように処理ごとに値が異なるデータは、メソッドの引数で渡すように伝えました。</p>
+
+<h2 id="雑談のついでに相談できるリモート環境">リモートでの技術相談と業務知識の共有</h2>
+
+<p>当時のリモートチームでは、勤務時間中はほぼ常に通話をつなぎ、各自の作業を進めていました。実装で困ったことや説明が分からなかったことを気軽に相談してもらえるよう、私から雑談を持ちかけたり、説明に冗談を交えたりしていました。</p>
+
+<p>レビューでほかのメンバーにも関係する問題を見つけた際は、画面を共有し、チーム全員でコードと修正方法を確認しました。また、実装方法だけでなく、損害保険の仕組みや、なぜその機能が業務上必要なのかについても、相談を受けた際に説明しました。</p>
+
+<h2 id="成果と振り返り">成果と振り返り</h2>
+
+<p>技術の習得にかかる時間も考慮して工数を見積もり、実際の進捗に合わせて作業を割り振った結果、チームとして納期に余裕を持って担当機能の開発を終えました。</p>
+
+<p>また、若手メンバーは、<strong>設計書に沿ってSpring BatchのStepを定義・実装し、JUnit・DbUnitを用いた結合テストコードも作成できるようになりました。</strong> プロジェクト終了後には、別のJava案件でも開発を担っていました。</p>
+
+<p>技術の習得に時間を割けるスケジュールだったことも、経験の浅いメンバーに段階的に難しい機能を任せられた理由です。</p>
+
+<h2 id="関連する実績">関連する実績</h2>
+
+<p>同じプロジェクトで担当した<a href="/career-portfolio/cases/insurance-contract-integration/">外部連携バッチの設計・実装</a>と<a href="/career-portfolio/cases/daily-batch-validation/">約5年分の日次処理の検証</a>は、別の記事にまとめています。</p>
+
+<hr />
+
+<p><a href="/career-portfolio/cases/">実績一覧に戻る</a></p>
+
+</article>
+
+            
+          
+        
+      </main>
+      <footer>
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+        
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist" target="_blank" rel="noopener">orderedlist</a></small></p>
+      </footer>
+    </div>
+  </body>
+</html>

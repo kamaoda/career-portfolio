@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>PostgreSQLで1億件超の性能テストデータを生成 | ポートフォリオ</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="PostgreSQLで1億件超の性能テストデータを生成" />
+<meta property="og:locale" content="ja" />
+<meta name="description" content="5年後のデータ量を想定した性能テストに向け、契約キーと日付を一時テーブルで共有し、指定されたデータ分布とテーブル間の整合性を保つデータをPostgreSQL上で生成した事例。" />
+<meta property="og:description" content="5年後のデータ量を想定した性能テストに向け、契約キーと日付を一時テーブルで共有し、指定されたデータ分布とテーブル間の整合性を保つデータをPostgreSQL上で生成した事例。" />
+<link rel="canonical" href="https://kamaoda.github.io/career-portfolio/cases/postgresql-test-data/" />
+<meta property="og:url" content="https://kamaoda.github.io/career-portfolio/cases/postgresql-test-data/" />
+<meta property="og:site_name" content="ポートフォリオ" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="PostgreSQLで1億件超の性能テストデータを生成" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"5年後のデータ量を想定した性能テストに向け、契約キーと日付を一時テーブルで共有し、指定されたデータ分布とテーブル間の整合性を保つデータをPostgreSQL上で生成した事例。","headline":"PostgreSQLで1億件超の性能テストデータを生成","url":"https://kamaoda.github.io/career-portfolio/cases/postgresql-test-data/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/career-portfolio/assets/css/style.css?v=">
+    <link rel="stylesheet" href="/career-portfolio/assets/css/site.css">
+
+<link rel="stylesheet" href="/career-portfolio/assets/vendor/photoswipe/photoswipe.css">
+<link rel="stylesheet" href="/career-portfolio/assets/css/case-study.css">
+<script type="module" src="/career-portfolio/assets/js/image-viewer.js"></script>
+
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <div class="wrapper">
+      <header>
+        <p class="site-title"><a href="/career-portfolio/">ポートフォリオ</a></p>
+
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+      </header>
+      <main id="main" tabindex="-1">
+        
+        
+        
+        
+          
+            
+              <article class="case-study">
+  <h1 id="postgresqlで1億件超の性能テストデータを生成">PostgreSQLで1億件超の性能テストデータを生成</h1>
+
+<p>損害保険システムの追加開発で、テストチームから性能テスト用のデータ作成について相談を受けました。このテストでは、運用開始から5年分のデータが蓄積した状態で、<strong>1日分のバッチ処理が外部連携の締め切りに間に合うか</strong>を確認する必要がありました。</p>
+
+<p>私は、PostgreSQL上でテストデータを直接生成・登録するSQLを作成しました。顧客が指定したデータの分布などを再現しながら、関連する約10テーブルの間で契約キーや日付の整合性を保つようにしました。<strong>最も件数の多いテーブルには、1億件を超えるデータを登録しました。</strong></p>
+
+<p>性能テストの計画と実施はテストチームが担当し、私は結果をレビューしました。テストでは、日次バッチは締め切りまでに十分な余裕を持って完了しました。</p>
+
+<h2 id="データをどこで増やすか">大量データの作成・転送に関する課題と解決方針</h2>
+
+<p>当初、テストチームはローカルPCでデータを生成し、出力したファイルをDBクライアントから読み込んで登録する方法を試していました。しかし、必要な件数までデータを増やすと、PC上で作成・転送するファイルが非常に大きくなってしまい、現実的な時間でテストの準備を終えられる見込みがありませんでした。</p>
+
+<p>そこで私は、ローカルPCでのファイル作成や転送といったボトルネックを回避するために、登録先のPostgreSQLサーバー上でSQLを用いてデータを生成する方法を提案しました。</p>
+
+<h2 id="契約キーと日付を複数のテーブルで共有する">指定されたデータ分布の再現とテーブル間の整合性の確保</h2>
+
+<p>顧客からは、データの件数に加えて、契約期間ごとの割合、契約内容に変更が生じる割合、エラーの発生件数なども指定されていました。</p>
+
+<p>これらの条件を満たすとともに、関連するテーブル間でデータの整合性も保つ必要がありました。例えば、日別の明細を生成する際には、対応する契約情報が存在し、明細の日付がその契約期間内に収まっていなければなりません。</p>
+
+<p>そこで、契約キーと契約期間を先に決めて一時テーブルに保存し、各テーブルのデータを生成する際には、その一時テーブルを参照するようにしました。具体的には次の手順で生成しました。</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">generate_series()</code> で契約キーの連番と日付の一覧を作り、それぞれ一時テーブルに格納する。</li>
+  <li><code class="language-plaintext highlighter-rouge">CASE</code> 式で契約期間や変更の有無などを振り分け、指定された分布に合わせる。</li>
+  <li>契約と日付を <code class="language-plaintext highlighter-rouge">CROSS JOIN</code> で組み合わせ、対象期間に応じて日別のレコードを作る。ほかの関連データも、共通のキーを使って結合する。</li>
+  <li>生成したデータを <code class="language-plaintext highlighter-rouge">INSERT INTO ... SELECT ...</code> で各テーブルに登録する。</li>
+</ol>
+
+<h3 id="3件の契約から日別の明細を作る例">3件の契約から日別の明細を作る例</h3>
+
+<p>例として、架空の契約3件について、4月1日から4日までの日別明細を生成する場合を考えます。ここでは開始日と終了日をともに対象に含めます。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">契約キー</span></th>
+      <th>対象期間</th>
+      <th>生成する明細の日付</th>
+      <th style="text-align: right">件数</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">A</span></td>
+      <td>4月1日〜4日</td>
+      <td>1日、2日、3日、4日</td>
+      <td style="text-align: right">4件</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">B</span></td>
+      <td>4月2日〜4日</td>
+      <td>2日、3日、4日</td>
+      <td style="text-align: right">3件</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">C</span></td>
+      <td>4月1日〜2日</td>
+      <td>1日、2日</td>
+      <td style="text-align: right">2件</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>例えば、契約Bは4月2日から始まるため、4月1日の明細は作りません。同様に、契約Cは4月2日で終了するため、3日と4日は対象外です。以下は説明用に簡略化したSQLです。<code class="language-plaintext highlighter-rouge">CROSS JOIN</code> で作った12通りの組み合わせから、<code class="language-plaintext highlighter-rouge">WHERE</code> 句で契約期間内の9件を抽出しています。</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span>
+    <span class="k">c</span><span class="p">.</span><span class="n">contract_id</span>
+  <span class="p">,</span> <span class="n">d</span><span class="p">.</span><span class="n">target_date</span>
+<span class="k">FROM</span>       <span class="n">tmp_contracts</span> <span class="k">AS</span> <span class="k">c</span>
+<span class="k">CROSS</span> <span class="k">JOIN</span> <span class="n">tmp_dates</span>     <span class="k">AS</span> <span class="n">d</span>
+<span class="k">WHERE</span> <span class="k">c</span><span class="p">.</span><span class="n">start_date</span> <span class="o">&lt;=</span> <span class="n">d</span><span class="p">.</span><span class="n">target_date</span> <span class="k">AND</span> <span class="n">d</span><span class="p">.</span><span class="n">target_date</span> <span class="o">&lt;=</span> <span class="k">c</span><span class="p">.</span><span class="n">end_date</span>
+</code></pre></div></div>
+
+<p>実際には、このように一時テーブルに持たせた契約キーや契約期間をほかのテーブルへの登録処理でも参照し、関連データの整合性を保ちました。</p>
+
+<h2 id="件数と分布の確認テストチームへの共有">成果：性能テスト用データの生成・検証・共有</h2>
+
+<p>全件分の中間ファイルをPCに保存して転送することなく、PostgreSQL上で約10テーブル分のテストデータを生成・登録しました。最も件数の多いテーブルでは1億件を超えました。登録後は、各テーブルの件数や契約パターンごとの分布を検証用SQLで集計し、顧客が指定した条件を満たしているかを確認しました。</p>
+
+<p>生成用のSQLは、テストチームのメンバーも実行できるよう共有フォルダに置き、また、SQLの内容を説明するドキュメントも作成してチーム内で解説しました。
+このときのメンバーは後に別の案件で性能テスト用データの生成を担当した際に、同様の方法で大量データをDBに登録することができました。</p>
+
+<h3 id="性能テストの結果">性能テストの結果</h3>
+
+<p>このデータを使ってテストチームが性能テストを実施し、本番リリースから5年経過後のデータ量でも日次バッチが締め切りまでに十分な余裕を持って完了することを確認しました。私はテスト結果のレビューを担当しました。</p>
+
+<h2 id="同じプロジェクトでの検証">関連する実績</h2>
+
+<p>今回の性能テストで確認したのは、5年分のデータが蓄積した時点での<strong>1日分の処理時間</strong>です。同じプロジェクトでは、契約変更や外部応答に伴う処理が日を追って正しく進むかを確かめるために、約5年分の日次バッチを順に実行するシナリオテストも行いました。</p>
+
+<ul>
+  <li><a href="/career-portfolio/cases/daily-batch-validation/">約5年分の日次バッチを2名で検証した方法</a></li>
+  <li><a href="/career-portfolio/cases/insurance-contract-integration/">保険契約の変更と外部応答から次の処理を判断するバッチの設計</a></li>
+</ul>
+
+<hr />
+
+<p><em>顧客固有の業務内容やデータの分布条件は一般化しています。</em></p>
+
+<p><a href="/career-portfolio/cases/">実績一覧に戻る</a></p>
+
+</article>
+
+            
+          
+        
+      </main>
+      <footer>
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+        
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist" target="_blank" rel="noopener">orderedlist</a></small></p>
+      </footer>
+    </div>
+  </body>
+</html>

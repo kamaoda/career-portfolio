@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="900" viewBox="0 0 960 900" role="img" aria-labelledby="title desc">
+  <title id="title">集計結果をパーティション単位で入れ替える設計</title>
+  <desc id="desc">期間Bを再集計する例。DWHで集計した結果をファイルに出力し、データマート本体とは別に作った新テーブルへロードする。クラスタリングを行い、その後インデックスを作成してから本体をロックし、旧パーティションBを外し、新テーブルをパーティションBとして取り付ける。他の期間はそのままにする。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526579"/></marker>
+    <marker id="attach-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#087f70"/></marker>
+  </defs>
+  <rect width="960" height="900" fill="#fff"/>
+  <g font-family="Noto Sans CJK JP, Noto Sans JP, Hiragino Kaku Gothic ProN, Yu Gothic, Meiryo, sans-serif" fill="#193049">
+    <!-- 1: 本体テーブルに触れずに新テーブルを準備 -->
+    <rect x="24" y="23" width="912" height="250" rx="12" fill="#f3f6fa" stroke="#d8e1ec" stroke-width="2"/>
+    <text x="44" y="63" font-size="27" font-weight="700">1. 対象期間Bの集計結果を準備</text>
+    <text x="44" y="96" font-size="21" fill="#526579">データマートとは別のテーブルで作業する</text>
+
+    <path d="M53 135 Q143 106 233 135 V210 Q143 239 53 210Z" fill="#fff" stroke="#8298b0" stroke-width="2"/>
+    <ellipse cx="143" cy="135" rx="90" ry="15" fill="#e3ebf4" stroke="#8298b0" stroke-width="2"/>
+    <text x="143" y="181" text-anchor="middle" font-size="28" font-weight="700">DWH</text>
+    <text x="143" y="210" text-anchor="middle" font-size="20" fill="#526579">集計元データ</text>
+
+    <path d="M333 124H494L527 157V224H333Z" fill="#fff" stroke="#8298b0" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M494 124V157H527" fill="#e3ebf4" stroke="#8298b0" stroke-width="2" stroke-linejoin="round"/>
+    <text x="430" y="173" text-anchor="middle" font-size="23" font-weight="700">期間Bの集計結果</text>
+    <text x="430" y="204" text-anchor="middle" font-size="21" fill="#526579">ファイル</text>
+
+    <path d="M238 177H321" fill="none" stroke="#526579" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="280" y="147" text-anchor="middle" font-size="19" fill="#526579">集計</text>
+    <text x="280" y="169" text-anchor="middle" font-size="19" fill="#526579">出力</text>
+    <path d="M532 177H637" fill="none" stroke="#526579" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="584" y="163" text-anchor="middle" font-size="20" fill="#526579">ロード</text>
+
+    <rect x="650" y="111" width="254" height="139" rx="9" fill="#e7f5f0" stroke="#087f70" stroke-width="2"/>
+    <text x="777" y="141" text-anchor="middle" font-size="24" font-weight="700" fill="#08685b">独立した新テーブル</text>
+    <rect x="665" y="153" width="224" height="37" rx="5" fill="#cde9df" stroke="#80bbac"/>
+    <text x="777" y="179" text-anchor="middle" font-size="22" font-weight="700" fill="#08685b">期間B：更新後</text>
+    <text x="777" y="217" text-anchor="middle" font-size="20" fill="#08685b">クラスタリング</text>
+    <text x="777" y="240" text-anchor="middle" font-size="20" fill="#08685b">インデックス作成</text>
+
+    <!-- 2: 同じ参照先のうち、対象パーティションだけを交換 -->
+    <rect x="24" y="292" width="912" height="548" rx="12" fill="#f8fafc" stroke="#d8e1ec" stroke-width="2"/>
+    <text x="44" y="332" font-size="27" font-weight="700">2. 対象期間のパーティションを差し替え</text>
+    <text x="44" y="364" font-size="21" fill="#526579">本体のロックは差し替え処理に限定する設計</text>
+
+    <text x="230" y="405" text-anchor="middle" font-size="26" font-weight="700">切替前（準備中）</text>
+    <text x="730" y="405" text-anchor="middle" font-size="26" font-weight="700" fill="#08685b">切替後</text>
+
+    <rect x="110" y="424" width="240" height="54" rx="8" fill="#fff" stroke="#087f70" stroke-width="2"/>
+    <text x="230" y="459" text-anchor="middle" font-size="24" font-weight="700" fill="#08685b">統計データAPI</text>
+    <rect x="610" y="424" width="240" height="54" rx="8" fill="#fff" stroke="#087f70" stroke-width="2"/>
+    <text x="730" y="459" text-anchor="middle" font-size="24" font-weight="700" fill="#08685b">統計データAPI</text>
+    <path d="M230 482V517" fill="none" stroke="#087f70" stroke-width="3" marker-end="url(#attach-arrow)"/>
+    <path d="M730 482V517" fill="none" stroke="#087f70" stroke-width="3" marker-end="url(#attach-arrow)"/>
+    <text x="244" y="508" font-size="20" fill="#08685b">参照</text>
+    <text x="744" y="508" font-size="20" fill="#08685b">参照</text>
+
+    <!-- 切替前：期間Bには古い集計結果が保持されている -->
+    <rect x="44" y="526" width="372" height="241" rx="9" fill="#edf4fa" stroke="#8298b0" stroke-width="2"/>
+    <text x="230" y="558" text-anchor="middle" font-size="24" font-weight="700">データマート本体</text>
+    <rect x="63" y="574" width="334" height="49" rx="5" fill="#fff" stroke="#b6c9dc" stroke-width="1.5"/>
+    <rect x="63" y="637" width="334" height="49" rx="5" fill="#fff0d5" stroke="#d9ad5f" stroke-width="2"/>
+    <rect x="63" y="700" width="334" height="49" rx="5" fill="#fff" stroke="#b6c9dc" stroke-width="1.5"/>
+    <text x="230" y="607" text-anchor="middle" font-size="23">期間A：既存データ</text>
+    <text x="230" y="670" text-anchor="middle" font-size="23" font-weight="700" fill="#875914">期間B：更新前</text>
+    <text x="230" y="733" text-anchor="middle" font-size="23">期間C：既存データ</text>
+
+    <!-- 切替後：元の期間Bを外し、準備済みテーブルをBとして取り付ける -->
+    <rect x="544" y="526" width="372" height="241" rx="9" fill="#edf4fa" stroke="#8298b0" stroke-width="2"/>
+    <text x="730" y="558" text-anchor="middle" font-size="24" font-weight="700">データマート本体</text>
+    <rect x="563" y="574" width="334" height="49" rx="5" fill="#fff" stroke="#b6c9dc" stroke-width="1.5"/>
+    <rect x="563" y="637" width="334" height="49" rx="5" fill="#cde9df" stroke="#087f70" stroke-width="2"/>
+    <rect x="563" y="700" width="334" height="49" rx="5" fill="#fff" stroke="#b6c9dc" stroke-width="1.5"/>
+    <text x="730" y="607" text-anchor="middle" font-size="23">期間A：既存データ</text>
+    <text x="730" y="670" text-anchor="middle" font-size="23" font-weight="700" fill="#08685b">期間B：更新後</text>
+    <text x="730" y="733" text-anchor="middle" font-size="23">期間C：既存データ</text>
+
+    <path d="M424 661H533" fill="none" stroke="#526579" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="480" y="627" text-anchor="middle" font-size="20" font-weight="700" fill="#526579">対象期間</text>
+    <text x="480" y="649" text-anchor="middle" font-size="20" font-weight="700" fill="#526579">のみ差替</text>
+
+    <!-- 緑の経路は、上段で準備した新テーブルそのものの取り付けを示す -->
+    <path d="M905 180H943V661H903" fill="none" stroke="#087f70" stroke-width="3" marker-end="url(#attach-arrow)" stroke-linejoin="round"/>
+    <text x="230" y="806" text-anchor="middle" font-size="21" font-weight="700" fill="#875914">旧パーティションを外す</text>
+    <text x="730" y="806" text-anchor="middle" font-size="21" font-weight="700" fill="#08685b">新テーブルを取り付ける</text>
+
+    <text x="480" y="876" text-anchor="middle" font-size="21" fill="#526579">設計の概念図。切替時の検索への影響や所要時間は未検証。</text>
+  </g>
+</svg>

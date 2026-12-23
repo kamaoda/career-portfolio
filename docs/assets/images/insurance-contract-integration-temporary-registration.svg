@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="544" viewBox="0 0 960 544" role="img" aria-labelledby="title desc">
+  <title id="title">過去データ取得のための一時的な登録</title>
+  <desc id="desc">今後の連携は不要だが、未取得の過去データが残っている場合の例。上段は日次バッチが外部システムに送る要求、下段は外部システム側の状態を表す。1日目の登録要求が完了すると停止中から連携中へ変わる。連携中の状態を維持し、2日目と3日目に1日1回ずつ過去データの取得要求を送る。必要なデータを取得した後、4日目に連携停止要求を送る。停止が完了すると再び停止中へ変わる。登録要求と連携停止要求から状態の切り替わりへ矢印を引いている。取得要求では連携状態を変えない。実行日は一例で、応答や取得状況によって変わる。</desc>
+  <defs>
+    <marker id="time-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L12 6L0 12Z" fill="#526579"/>
+    </marker>
+    <marker id="state-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L12 6L0 12Z" fill="#526579"/>
+    </marker>
+  </defs>
+  <rect width="960" height="544" fill="#fff"/>
+  <g font-family="Noto Sans CJK JP, Noto Sans JP, Hiragino Kaku Gothic ProN, Yu Gothic, Meiryo, sans-serif" fill="#193049">
+    <text x="24" y="40" font-size="29" font-weight="700">過去データ取得のための一時的な登録</text>
+    <text x="24" y="73" font-size="22">今後の連携は不要だが、未取得の過去データが残っている場合</text>
+    <text x="24" y="102" font-size="20" fill="#526579">過去データの取得要求が2回必要な例</text>
+
+    <!-- 時間軸とレーン：要求の送信日と状態の継続期間をそろえて表示する。 -->
+    <g font-size="23" font-weight="700" text-anchor="middle">
+      <text x="272" y="144">1日目</text>
+      <text x="435" y="144">2日目</text>
+      <text x="598" y="144">3日目</text>
+      <text x="761" y="144">4日目</text>
+    </g>
+    <path d="M197 162H936" fill="none" stroke="#526579" stroke-width="3" marker-end="url(#time-arrow)"/>
+    <g fill="#fff" stroke="#526579" stroke-width="3">
+      <circle cx="272" cy="162" r="6"/>
+      <circle cx="435" cy="162" r="6"/>
+      <circle cx="598" cy="162" r="6"/>
+      <circle cx="761" cy="162" r="6"/>
+    </g>
+
+    <!-- 要求レーン：各要求は時間上のイベント。 -->
+    <rect x="24" y="185" width="159" height="103" rx="8" fill="#f3f6fa"/>
+    <g font-size="20" font-weight="700" text-anchor="middle">
+      <text x="103.5" y="232">外部システム</text>
+      <text x="103.5" y="257">への要求</text>
+    </g>
+    <g stroke-width="2">
+      <rect x="197" y="185" width="150" height="103" rx="8" fill="#edf2f7" stroke="#8298b0"/>
+      <rect x="360" y="185" width="150" height="103" rx="8" fill="#e7f5f0" stroke="#087f70"/>
+      <rect x="523" y="185" width="150" height="103" rx="8" fill="#e7f5f0" stroke="#087f70"/>
+      <rect x="686" y="185" width="150" height="103" rx="8" fill="#edf2f7" stroke="#8298b0"/>
+    </g>
+    <g text-anchor="middle" font-weight="700">
+      <text x="272" y="245" font-size="25">登録要求</text>
+      <g fill="#08685b" font-size="21">
+        <text x="435" y="215">過去データの</text>
+        <text x="435" y="241">取得要求</text>
+        <text x="435" y="266" font-size="20">（1回目）</text>
+        <text x="598" y="215">過去データの</text>
+        <text x="598" y="241">取得要求</text>
+        <text x="598" y="266" font-size="20">（2回目）</text>
+      </g>
+      <text x="761" y="231" font-size="24">連携停止</text>
+      <text x="761" y="258" font-size="24">要求</text>
+    </g>
+
+    <!-- 状態遷移を引き起こす要求だけを、状態の境界へ結ぶ。 -->
+    <g fill="none" stroke="#526579" stroke-width="3.5" stroke-linejoin="round">
+      <path d="M272 289V317H348V368" marker-end="url(#state-arrow)"/>
+      <path d="M761 289V317H839V368" marker-end="url(#state-arrow)"/>
+    </g>
+    <!-- 取得要求の繰り返しは状態遷移ではない。 -->
+    <path d="M435 289V307H598V289" fill="none" stroke="#087f70" stroke-width="2" stroke-linejoin="round"/>
+    <text x="516.5" y="335" font-size="21" font-weight="700" text-anchor="middle" fill="#08685b">取得要求は1日1回まで</text>
+    <text x="516.5" y="359" font-size="19" text-anchor="middle" fill="#08685b">必要な回数、日を分けて繰り返す</text>
+
+    <!-- 状態レーン：棒は状態の継続期間。矢印の先は変化した時点。 -->
+    <rect x="24" y="371" width="159" height="70" rx="8" fill="#f3f6fa"/>
+    <g font-size="20" font-weight="700" text-anchor="middle">
+      <text x="103.5" y="399">外部システム側</text>
+      <text x="103.5" y="425">の状態</text>
+    </g>
+    <rect x="197" y="371" width="739" height="70" rx="8" fill="#e3ebf4" stroke="#8298b0" stroke-width="2"/>
+    <rect x="348" y="371" width="491" height="70" fill="#cde9df" stroke="#087f70" stroke-width="2"/>
+    <g font-size="23" font-weight="700" text-anchor="middle">
+      <text x="272.5" y="414">停止中</text>
+      <text x="593.5" y="399" fill="#08685b">連携中</text>
+      <text x="887.5" y="414">停止中</text>
+    </g>
+    <text x="593.5" y="426" font-size="20" text-anchor="middle" fill="#08685b">必要なデータの取得が完了するまで維持</text>
+    <g fill="none" stroke="#526579" stroke-width="2">
+      <path d="M348 442V451"/>
+      <path d="M839 442V451"/>
+    </g>
+    <g font-size="20" font-weight="700" text-anchor="middle" fill="#526579">
+      <text x="348" y="474">登録完了</text>
+      <text x="839" y="474">停止完了</text>
+    </g>
+
+    <text x="24" y="508" font-size="21" font-weight="700" fill="#08685b">過去データの取得要求を送るには、先に登録要求を済ませる必要がある。</text>
+    <text x="24" y="532" font-size="19" fill="#526579">※ 実行日は一例。応答や取得状況によって、各要求の送信日や状態が変わる時点は異なる。</text>
+  </g>
+</svg>

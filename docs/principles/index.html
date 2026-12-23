@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>開発に対する考え方 | ポートフォリオ</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="開発に対する考え方" />
+<meta property="og:locale" content="ja" />
+<meta name="description" content="業務の目的から設計や検証の方法を選ぶときの判断基準を、保険契約の外部連携、API開発、日次バッチの検証、勤怠集計、動画検索サイトの事例で紹介します。" />
+<meta property="og:description" content="業務の目的から設計や検証の方法を選ぶときの判断基準を、保険契約の外部連携、API開発、日次バッチの検証、勤怠集計、動画検索サイトの事例で紹介します。" />
+<link rel="canonical" href="https://kamaoda.github.io/career-portfolio/principles/" />
+<meta property="og:url" content="https://kamaoda.github.io/career-portfolio/principles/" />
+<meta property="og:site_name" content="ポートフォリオ" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="開発に対する考え方" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"業務の目的から設計や検証の方法を選ぶときの判断基準を、保険契約の外部連携、API開発、日次バッチの検証、勤怠集計、動画検索サイトの事例で紹介します。","headline":"開発に対する考え方","url":"https://kamaoda.github.io/career-portfolio/principles/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/career-portfolio/assets/css/style.css?v=">
+    <link rel="stylesheet" href="/career-portfolio/assets/css/site.css">
+
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <div class="wrapper">
+      <header>
+        <p class="site-title"><a href="/career-portfolio/">ポートフォリオ</a></p>
+
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/" aria-current="page">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+      </header>
+      <main id="main" tabindex="-1">
+        
+        
+        
+        
+          
+            
+              <h1 id="開発に対する考え方">開発に対する考え方</h1>
+
+<p>これまでの業務システム開発や社内業務の改善、個人開発を通じて、設計やテストの方針を決めるときに考えてきたことを紹介します。</p>
+
+<h2 id="開発方針判断の基準">業務要件と作業方法の見直し</h2>
+
+<h3 id="新しく作る前に手間がかかる理由を調べる">必要な作業と省ける作業の見極め</h3>
+
+<p>既存業務を改善するときは、まず一つひとつの作業が何のために行われているかを確認します。目的を理解できれば、手順を変えても差し支えない部分や、自動化できる部分を判断しやすくなります。</p>
+
+<p>例えば、勤怠管理アプリの開発を依頼されたとき、集計担当者は社員の入力した勤務区分やメモ欄を日ごとに確認し、有給休暇の消化時間を手作業で計算していました。その背景には、例えば同じ日に遅刻と早退をした場合にどの勤務区分を選ぶべきかが決まっていないといった、入力ルールの問題もありました。</p>
+
+<p>そこで、メンバーに既存の勤怠管理SaaSの機能を調べてもらいました。出勤した日の勤務区分を「出勤」に揃えれば、遅刻や早退は勤務開始・終了時刻から判定できます。このように入力ルールを見直し、SaaSで対応できない計算をExcelで補えば、新たにアプリを開発する必要はないと判断しました。変更後は全社員分を一括計算できるようになり、担当者1名で入力締め後の集計を通常1時間未満で終えられるようになりました。</p>
+
+<p><a href="/career-portfolio/cases/attendance-automation/#improvements">勤怠の入力ルールと集計方法の見直し</a></p>
+
+<p>日次バッチの検証でも、テストの目的と当時の手順を確認して作業方法を見直しました。前日までの処理結果を翌日以降も使うため、約5年分のバッチを日付順に実行する必要がありましたが、テスト仕様上、業務データを照合するのは契約変更などのイベントに合わせた約50か所でした。</p>
+
+<p>そこで、バッチの起動と終了待ちを自動化し、全日分が正常に終了したかはジョブの実行履歴でまとめて確認しました。指定された約50か所では、DBの内容を期待値と照合しました。担当メンバーと私の2名で、スクリプトの作成から約5年分の検証完了までにかかった期間は約3週間です。</p>
+
+<p><a href="/career-portfolio/cases/daily-batch-validation/#improvements">日次バッチの実行・検証手順の見直し</a></p>
+
+<h2 id="データと機能の設計">データと機能の設計</h2>
+
+<h3 id="後から判断するために何を記録しておくか決める">処理の判定に必要な情報の設計</h3>
+
+<p>保険契約の外部連携では、当初、契約変更と連携先からの応答の組み合わせごとに処理を定義しようとしていました。しかし、過去の契約変更やそれまでの連携状況によって必要な処理が変わるため、設計が難航していました。</p>
+
+<p>そこで、どの保険対象を登録し、どの期間のデータを取得する必要があるのかを判断するために必要な情報を整理しました。そのうえで、契約履歴、連携先の登録状況、データ取得実績をDBで管理し、照合する方式を提案しました。</p>
+
+<p>例えば、ある日付のデータがDBに1件もない場合を考えます。まだ取得していないのであれば要求が必要ですが、すでに取得を終えていて結果が0件だったのであれば、その日のデータを再度要求する必要はありません。</p>
+
+<p>取得したデータだけを保存していると、翌日のバッチでこの二つを区別できません。そこで、結果が0件の日も含め、保険対象ごとに取得が完了した日付を記録しました。</p>
+
+<p>この方針で設計がまとまり、外部連携バッチの開発を進めることができました。</p>
+
+<p><a href="/career-portfolio/cases/insurance-contract-integration/#design">契約履歴・連携状況・取得実績に基づく要求の判定</a></p>
+
+<h3 id="誰がいつデータを更新するかでシステムの構成を決める">データの更新方法を踏まえたアーキテクチャ設計</h3>
+
+<p>保険契約の外部連携では、再構成した契約履歴を複数の機能から参照する必要がありました。ただし、契約情報は日次で取り込むため、その際に一度だけ履歴を再計算しておけば十分です。そこで、マテリアライズドビューに計算結果を保持し、参照条件に応じてインデックスを設定する方式を選びました。</p>
+
+<p><a href="/career-portfolio/cases/insurance-contract-integration/#design">契約履歴の再構成とマテリアライズドビューの利用</a></p>
+
+<p>個人で運営する動画検索サイトも、データの更新頻度を考慮して構成を決めました。検索用データが変わるのは私が動画を登録・修正したときだけなので、その際にNext.jsでサイトと検索用データを生成しておけば、利用者が検索するたびにDBへ問い合わせる必要はありません。</p>
+
+<p>一方、「私が選ぶダンス3選」で共有する画像は、利用者がどのダンスを選択するかが決まるまで用意できません。この機能にはCloudflare WorkerとR2を使い、利用者の操作に応じて画像を保存する仕組みを設けています。配信と画像共有にはCloudflareの無料枠を利用しており、インフラ利用料は月額0円です。</p>
+
+<p><a href="/career-portfolio/cases/cosmo-dancing/#architecture">動画検索サイトの静的配信と画像共有の設計</a></p>
+
+<h3 id="設定を忘れたときに何が起きるかを考える">設定漏れを考慮した設計</h3>
+
+<p>APIの共通ログ出力処理を設計するときは、開発者が設定を忘れてしまった場合に何が起きるかを考慮しました。</p>
+
+<p>例えば、APIのリクエストに氏名の項目を追加するとします。出力禁止の項目にアノテーションを付ける方式では、開発者が指定を忘れると、氏名がそのままログに残ってしまいます。</p>
+
+<p>一方、出力を許可する項目にアノテーションを付ける方式なら、指定を忘れた項目は出力されません。調査に使いたい情報がログに残らないことはあっても、指定漏れによって氏名がそのまま出力されることはありません。個人情報が意図せず出力されるのを避けるため、Spring Bootの共通処理では、出力を許可するアノテーションが付いた項目だけを記録しました。</p>
+
+<p><a href="/career-portfolio/cases/spring-boot-development-foundation/#common-processing">リクエストとレスポンスのログ出力を制御する仕組み</a></p>
+
+<h2 id="テスト検証と自動化">テスト・検証と自動化</h2>
+
+<h3 id="テストでは期待値の根拠まで確かめる">期待値と業務仕様の照合</h3>
+
+<p>勤怠集計の仕組みを変更したときは、過去約1年分のデータを使って新旧の計算結果を比較しました。結果が異なる場合は、従来のExcelにも誤りがあるかもしれないと考え、給与規定などに照らしてどちらの計算が正しいかを調べました。</p>
+
+<p>実際に、新しいExcelには一部の社員に適用する例外ルールが漏れていました。一方、従来のExcelにも、休憩を分けて取った場合や勤務途中に中抜けした場合に、正しく計算できないケースがありました。</p>
+
+<p>日次バッチの検証でも、メンバーが作成した期待値が業務仕様に合っているかをレビューしました。SQLやExcelで照合を自動化しても、期待値を誤っていれば処理結果が正しいかどうかを判断できないためです。</p>
+
+<p><a href="/career-portfolio/cases/attendance-automation/#verification">勤怠集計の新旧比較で見つかった差異</a></p>
+
+<p><a href="/career-portfolio/cases/daily-batch-validation/#3-excelの検証テンプレートで実績値と期待値を照合">日次バッチの検証資料の作成と結果の照合</a></p>
+
+<h3 id="リファクタリングの前後で同じテストを使えるようにする">内部実装への依存を抑えたテスト設計</h3>
+
+<p>以前、クラスごとに依存先をモックに置き換えてテストしていた現場で、業務上の動作は変わらないのに、クラス構成を変えただけで多くのテストを書き直すことがありました。それ以来、内部の処理を組み替えた後も、同じ入力と期待値で業務上の動作を確かめられるようにしたいと考えています。</p>
+
+<p>例えば、Spring Bootを用いたAPI開発では、HTTPリクエストに対するステータスコードやレスポンスボディを、ControllerからDBまで結合したテストで確認しました。APIの仕様が変わらなければ、クラス間の処理の分担を変えた場合にも同じテストを使えます。</p>
+
+<p><a href="/career-portfolio/cases/spring-boot-development-foundation/#testing">APIの入出力を基準とする結合テスト</a></p>
+
+<p>また、保険契約の外部連携では、バッチの途中の処理をクラス単位で検証するだけでは、日をまたいだ外部連携の結果まで確かめられません。そこで、外部システムの応答はモックで再現しながら、SQLとJavaの処理は実際に動かしました。処理日付を1日ずつ進めてバッチを繰り返し実行し、最終的なDBの内容を期待値と照合するテストです。</p>
+
+<p><a href="/career-portfolio/cases/insurance-contract-integration/#automated-testing">複数年分の日次処理をローカルで自動検証する仕組み</a></p>
+
+<h3 id="自動化するときは人が判断するための情報も用意する">自動化と人による確認の役割分担</h3>
+
+<p>個人で運営する動画検索サイトでは、Codexに楽曲の調査と登録用のYAMLの作成を依頼しています。YAMLに記載された楽曲IDが登録済みのものかどうかは、プログラムで検証できます。しかし、それが別の曲のIDだったとしても、登録されているIDであれば検証を通ってしまいます。</p>
+
+<p>そこで、CodexにはYAMLと一緒に調査に使ったURLも提示してもらい、私が動画で使われている曲と登録内容を照らし合わせてから公開を承認しています。</p>
+
+<p><a href="/career-portfolio/cases/cosmo-dancing/#content-workflow">動画情報の調査から公開承認までの手順</a></p>
+
+            
+          
+        
+      </main>
+      <footer>
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/" aria-current="page">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+        
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist" target="_blank" rel="noopener">orderedlist</a></small></p>
+      </footer>
+    </div>
+  </body>
+</html>

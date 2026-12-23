@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="920" viewBox="0 0 1280 920" role="img" aria-labelledby="title desc">
+  <title id="title">日次バッチ検証の進め方</title>
+  <desc id="desc">改善前は日付ごとに手動で起動、終了待ち、結果確認を繰り返す。改善後はExcelで作った複数日分の実行コマンドをシェルに貼り付け、入力ファイル配置、バッチ起動、完了待ちを自動化する。並行して人が検証準備を進め、全日分の実行履歴と約50か所の詳細照合を別々に確認する。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#526579"/></marker>
+    <marker id="teal-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#087f70"/></marker>
+  </defs>
+  <rect width="1280" height="920" fill="#f7f9fc"/>
+  <g font-family="Noto Sans CJK JP, Noto Sans JP, Hiragino Kaku Gothic ProN, Yu Gothic, Meiryo, sans-serif" fill="#193049">
+    <text x="32" y="52" font-size="34" font-weight="700">日次バッチ検証の進め方</text>
+    <text x="32" y="88" font-size="23" fill="#526579">約5年分の実行は省略せず、起動・待機を自動化し、詳細な検証を約50か所に集中</text>
+
+    <!-- 改善前：日ごとに手作業を繰り返す。 -->
+    <rect x="32" y="112" width="342" height="778" rx="14" fill="#fff" stroke="#d8e1ec" stroke-width="2"/>
+    <rect x="32" y="112" width="342" height="70" rx="14" fill="#eef2f6"/>
+    <path d="M32 162H374V182H32Z" fill="#eef2f6"/>
+    <text x="52" y="155" font-size="27" font-weight="700">改善前</text>
+    <text x="52" y="216" font-size="21" font-weight="600">日付ごとに人が操作</text>
+    <g text-anchor="middle" font-size="22">
+      <rect x="54" y="238" width="298" height="82" rx="10" fill="#f5f7fa" stroke="#b9c7d4"/>
+      <text x="203" y="273">AWSコンソールで</text><text x="203" y="301">バッチを手動起動</text>
+      <path d="M203 320V345" stroke="#526579" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <rect x="54" y="352" width="298" height="82" rx="10" fill="#f5f7fa" stroke="#b9c7d4"/>
+      <text x="203" y="387">画面を更新しながら</text><text x="203" y="415">終了を待つ</text>
+      <path d="M203 434V459" stroke="#526579" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <rect x="54" y="466" width="298" height="82" rx="10" fill="#f5f7fa" stroke="#b9c7d4"/>
+      <text x="203" y="501">DBの状態を確認</text><text x="203" y="529">証跡を作成</text>
+      <path d="M203 548V573" stroke="#526579" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <rect x="54" y="580" width="298" height="66" rx="10" fill="#f5f7fa" stroke="#b9c7d4"/>
+      <text x="203" y="621">次の日付へ進む</text>
+      <path d="M54 613H44V279H54" fill="none" stroke="#526579" stroke-width="2.5" marker-end="url(#arrow)"/>
+    </g>
+    <rect x="54" y="700" width="298" height="152" rx="10" fill="#eef2f6"/>
+    <text x="203" y="747" text-anchor="middle" font-size="21" fill="#526579">1日の作業で</text>
+    <text x="203" y="787" text-anchor="middle" font-size="30" font-weight="700">約2日分の進捗</text>
+    <text x="203" y="823" text-anchor="middle" font-size="20" fill="#526579">イベントのない日も確認</text>
+
+    <!-- 改善後：複数日分をまとめて操作し、実行中に人は検証を準備。 -->
+    <rect x="396" y="112" width="852" height="778" rx="14" fill="#fff" stroke="#c6dfd9" stroke-width="2"/>
+    <rect x="396" y="112" width="852" height="70" rx="14" fill="#e7f5f0"/>
+    <path d="M396 162H1248V182H396Z" fill="#e7f5f0"/>
+    <text x="420" y="155" font-size="27" font-weight="700" fill="#087f70">改善後</text>
+    <rect x="420" y="204" width="804" height="88" rx="10" fill="#f3f8f6" stroke="#a6cfc3"/>
+    <text x="822" y="238" text-anchor="middle" font-size="23" font-weight="600">Excelで日付ごとの実行コマンドを生成</text>
+    <text x="822" y="270" text-anchor="middle" font-size="22">複数日分をまとめてシェルに貼り付ける</text>
+    <path d="M822 292V314" fill="none" stroke="#087f70" stroke-width="2.5"/>
+    <path d="M822 314H609V334" fill="none" stroke="#087f70" stroke-width="2.5" marker-end="url(#teal-arrow)"/>
+    <path d="M822 314H1035V334" fill="none" stroke="#087f70" stroke-width="2.5" marker-end="url(#teal-arrow)"/>
+
+    <rect x="420" y="338" width="382" height="300" rx="12" fill="#f0f8f5" stroke="#b4d9ce"/>
+    <text x="440" y="374" font-size="24" font-weight="700" fill="#087f70">スクリプトで自動実行</text>
+    <g text-anchor="middle" font-size="22">
+      <rect x="440" y="392" width="342" height="50" rx="8" fill="#fff" stroke="#b4d9ce"/>
+      <text x="611" y="424">S3へ入力ファイル配置</text>
+      <path d="M611 442V458" stroke="#087f70" stroke-width="2.5" marker-end="url(#teal-arrow)"/>
+      <rect x="440" y="464" width="342" height="50" rx="8" fill="#fff" stroke="#b4d9ce"/>
+      <text x="611" y="496">Fargateでバッチ起動</text>
+      <path d="M611 514V530" stroke="#087f70" stroke-width="2.5" marker-end="url(#teal-arrow)"/>
+      <rect x="440" y="536" width="342" height="50" rx="8" fill="#fff" stroke="#b4d9ce"/>
+      <text x="611" y="568">処理完了まで待機</text>
+      <text x="611" y="617" font-size="19" fill="#087f70">貼り付けた次のコマンドへ</text>
+    </g>
+
+    <rect x="842" y="338" width="382" height="300" rx="12" fill="#f5f7fa" stroke="#d8e1ec"/>
+    <text x="862" y="374" font-size="24" font-weight="700">人が並行して検証を準備</text>
+    <g text-anchor="middle" font-size="22">
+      <rect x="862" y="392" width="342" height="50" rx="8" fill="#fff" stroke="#c6d0dc"/>
+      <text x="1033" y="424">検証資料のひな形を準備</text>
+      <path d="M1033 442V458" stroke="#526579" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <rect x="862" y="464" width="342" height="50" rx="8" fill="#fff" stroke="#c6d0dc"/>
+      <text x="1033" y="496">確認するデータの期待値を準備</text>
+      <path d="M1033 514V530" stroke="#526579" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <rect x="862" y="536" width="342" height="50" rx="8" fill="#fff" stroke="#c6d0dc"/>
+      <text x="1033" y="568">Excelで検証用SQLを生成</text>
+      <text x="1033" y="617" font-size="19" fill="#526579">バッチ実行中の待ち時間を活用</text>
+    </g>
+
+    <path d="M611 638V659H1033V638" fill="none" stroke="#526579" stroke-width="2.5"/>
+    <path d="M822 659V680" fill="none" stroke="#526579" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="822" y="707" text-anchor="middle" font-size="23" font-weight="700">検証対象ごとに確認方法を分ける</text>
+    <rect x="420" y="729" width="382" height="100" rx="10" fill="#edf4fa" stroke="#b6c9dc"/>
+    <text x="611" y="759" text-anchor="middle" font-size="22" font-weight="700">全日分の実行確認</text>
+    <text x="611" y="788" text-anchor="middle" font-size="19">JobRepositoryの履歴から</text>
+    <text x="611" y="813" text-anchor="middle" font-size="19">実行漏れ・終了状態を確認</text>
+    <rect x="842" y="729" width="382" height="100" rx="10" fill="#e7f5f0" stroke="#b4d9ce"/>
+    <text x="1033" y="759" text-anchor="middle" font-size="22" font-weight="700" fill="#087f70">約50か所の詳細検証</text>
+    <text x="1033" y="788" text-anchor="middle" font-size="19">イベント日のSQL結果と期待値を</text>
+    <text x="1033" y="813" text-anchor="middle" font-size="19">Excelで照合</text>
+    <text x="822" y="867" text-anchor="middle" font-size="24" font-weight="700" fill="#087f70">約3週間で検証を完了（2名体制）</text>
+  </g>
+</svg>

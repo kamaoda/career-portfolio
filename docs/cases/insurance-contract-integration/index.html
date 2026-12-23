@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>保険契約履歴の再構成と外部連携バッチの設計・実装 | ポートフォリオ</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="保険契約履歴の再構成と外部連携バッチの設計・実装" />
+<meta property="og:locale" content="ja" />
+<meta name="description" content="有効日順とは限らない契約変更からSQLで契約履歴を再構成し、PostgreSQLのマテリアライズドビューを利用して外部連携バッチを設計・実装した事例。" />
+<meta property="og:description" content="有効日順とは限らない契約変更からSQLで契約履歴を再構成し、PostgreSQLのマテリアライズドビューを利用して外部連携バッチを設計・実装した事例。" />
+<link rel="canonical" href="https://kamaoda.github.io/career-portfolio/cases/insurance-contract-integration/" />
+<meta property="og:url" content="https://kamaoda.github.io/career-portfolio/cases/insurance-contract-integration/" />
+<meta property="og:site_name" content="ポートフォリオ" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="保険契約履歴の再構成と外部連携バッチの設計・実装" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"有効日順とは限らない契約変更からSQLで契約履歴を再構成し、PostgreSQLのマテリアライズドビューを利用して外部連携バッチを設計・実装した事例。","headline":"保険契約履歴の再構成と外部連携バッチの設計・実装","url":"https://kamaoda.github.io/career-portfolio/cases/insurance-contract-integration/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/career-portfolio/assets/css/style.css?v=">
+    <link rel="stylesheet" href="/career-portfolio/assets/css/site.css">
+
+<link rel="stylesheet" href="/career-portfolio/assets/vendor/photoswipe/photoswipe.css">
+<link rel="stylesheet" href="/career-portfolio/assets/css/case-study.css">
+<script type="module" src="/career-portfolio/assets/js/image-viewer.js"></script>
+
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <div class="wrapper">
+      <header>
+        <p class="site-title"><a href="/career-portfolio/">ポートフォリオ</a></p>
+
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+      </header>
+      <main id="main" tabindex="-1">
+        
+        
+        
+        
+          
+            
+              <article class="case-study">
+  <h1 id="保険契約履歴の再構成と外部連携バッチの設計実装">保険契約履歴の再構成と外部連携バッチの設計・実装</h1>
+
+<h2 id="overview">概要</h2>
+
+<p>損害保険関連システムの追加開発で、保険契約情報をもとに外部システムに保険対象の登録や連携の停止、過去のデータの取得を要求する日次バッチを担当しました。</p>
+
+<p>代理店からの契約変更情報は遅れて届くことがあり、変更が適用される日（有効日）の順に届くとも限りませんでした。また、今後の連携が不要な保険対象でも、過去データを取得するために一時的に登録する必要があるケースがありました。当初は契約変更と連携先からの応答の組み合わせごとに処理を定義しようとしていましたが、約2か月にわたって設計方針が定まりませんでした。</p>
+
+<p>そこで私は、受信した契約変更情報をもとにSQLで契約履歴を再構成し、PostgreSQLのマテリアライズドビューに保持する方法を提案しました。連携先での登録状況やデータの取得実績もDBに記録し、契約履歴と照合することで、次にどのような要求を送るべきかを判定する設計です。</p>
+
+<p><strong>約1週間で設計案をまとめ、関係者に提案した結果、この方針で開発を進めることになりました。</strong> 私は契約情報ファイルの取り込み、履歴の再構成、外部システムへの要求の導出などの中核処理を設計・実装しました。</p>
+
+<p>チームの担当機能は納期に余裕を持って完成し、5年後のデータ量を想定した性能テストでも処理時間に問題はありませんでした。また、後続のAWS環境でのシナリオテストでは、チームの担当範囲で新たな不具合は検出されませんでした。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">項目</span></th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">期間</span></td>
+      <td>2022年3月〜2023年3月の追加開発</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">チーム体制</span></td>
+      <td>4名前後（チームリーダーを担当）</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">担当範囲</span></td>
+      <td>設計方針の提案、中核機能の設計・実装、他チームの設計レビュー、自チームの実装レビュー、自動テストの設計・構築</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">主な技術</span></td>
+      <td>Java、Spring Batch、PostgreSQL、SQL、JUnit、DbUnit、LocalStack、Excel VBA</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<nav aria-label="目次">
+
+  <p><strong>目次</strong></p>
+
+  <ul>
+    <li><a href="/career-portfolio/cases/insurance-contract-integration/#overview">概要</a></li>
+    <li><a href="/career-portfolio/cases/insurance-contract-integration/#background">背景と課題：入力パターンの列挙による設計の難航</a></li>
+    <li><a href="/career-portfolio/cases/insurance-contract-integration/#design">設計方針：契約履歴・連携状況・取得実績に基づく要求の判定</a></li>
+    <li><a href="/career-portfolio/cases/insurance-contract-integration/#implementation">外部連携バッチの実装と作業分担</a></li>
+    <li><a href="/career-portfolio/cases/insurance-contract-integration/#recovery">障害時の再実行</a></li>
+    <li><a href="/career-portfolio/cases/insurance-contract-integration/#automated-testing">ローカル自動テスト</a></li>
+    <li><a href="/career-portfolio/cases/insurance-contract-integration/#results">成果</a></li>
+    <li><a href="/career-portfolio/cases/insurance-contract-integration/#related-cases">関連する実績</a></li>
+  </ul>
+
+</nav>
+
+<h2 id="background">背景と課題：入力パターンの列挙による設計の難航</h2>
+
+<p>保険会社の契約管理システムから契約情報を受け取るためのインターフェースは事前に決まっていました。一方、その情報をもとに外部システムへどのような要求を送るかについては、設計が難航していました。</p>
+
+<p>まず、<strong>契約変更は有効日順に届くとは限りませんでした。</strong> すでに変更が反映された契約に、さらに過去の日付を有効日とする変更が届くことも、新規契約の情報より先に契約の取消情報が届くこともありました。</p>
+
+<p>また、今後の連携が不要となった保険対象でも、契約変更が遅れて届くことによって過去のデータを追加で取得する必要が生じる場合がありました。過去データの取得要求を送るには先に登録要求を済ませておく必要があり、取得要求は1日1回までという制約もありました。そのため、連携停止中の保険対象について過去データの取得が必要になった場合は、<strong>一時的に登録し、必要なデータをすべて取得してから再び連携を停止する</strong>必要がありました。</p>
+
+<p>外部システムからの応答は要求を送った翌日に返る仕様で、要求が受け付けられたか、データ提供の条件を満たしたかによって、次に送る要求も変わりました。例えば、過去データの取得要求を2回送る必要がある場合、次の図のように複数日にわたって要求を送ります。</p>
+
+<figure class="case-study-flow">
+  <a href="/career-portfolio/assets/images/insurance-contract-integration-temporary-registration.svg" data-pswp-width="960" data-pswp-height="544">
+    <img src="/career-portfolio/assets/images/insurance-contract-integration-temporary-registration.svg" alt="連携停止中の保険対象について過去データの取得が必要になった場合の例。登録要求によって停止中から連携中に変わり、連携中の状態を維持して別の日に取得要求を2回送る。取得完了後に連携停止要求を送って再び停止中になる。取得要求は1日1回まで。" width="960" height="544" />
+  </a>
+  <figcaption><a href="/career-portfolio/assets/images/insurance-contract-integration-temporary-registration.svg" data-pswp-width="960" data-pswp-height="544">図を拡大表示する</a></figcaption>
+</figure>
+
+<p>当初は、契約変更と外部システムからの応答の組み合わせを列挙し、それぞれの場合にどの処理を行うかを定義しようとしていました。しかし、同じ契約変更でも、先にどの情報が届いていたか、連携先の登録状況はどうなっているか、過去データをどこまで取得しているかによって、必要な要求が変わります。こうした条件を加えるたびに検討すべき組み合わせが増え、約2か月にわたって設計方針が定まりませんでした。</p>
+
+<h2 id="design">設計方針：契約履歴・連携状況・取得実績に基づく要求の判定</h2>
+
+<p>そこで私は、契約変更や外部応答の組み合わせごとに処理を定めるのではなく、それらを取り込んだ結果をDBに保持し、外部システムに対して次にどのような要求を送るべきかをDBの情報から判断する方針を考えました。</p>
+
+<p>今後の連携の要否や過去データの取得対象期間は、契約履歴から求められます。また、取得対象期間からすでに取得した日を除けば、未取得の日も特定できます。この考え方に基づき、次の3種類の情報をDBに保持して照合する設計を提案しました。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">管理する情報</span></th>
+      <th>判定における用途</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">契約履歴</span></td>
+      <td>契約者や保険対象などの適用期間をもとに、今後の連携の要否とデータの取得対象期間を求める</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">データ取得実績</span></td>
+      <td>取得対象期間のうち、まだ取得していない日を特定する</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">外部システムとの連携状況</span></td>
+      <td>連携先の登録状況や応答待ちの要求を把握する</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>今後の連携の要否と未取得データの有無から、その保険対象を外部システムに登録しておく必要があるかを判断します。さらに、DBに記録している登録状況や応答待ちの要求と照合し、登録・取得・停止のうち次に送るべき要求を判定します。</p>
+
+<p>日次バッチでこれらの情報をSQLで照合することで、契約変更の到着順や外部応答の組み合わせを一つずつ列挙する必要がなくなります。</p>
+
+<figure class="case-study-flow">
+  <a href="/career-portfolio/assets/images/insurance-contract-integration-design-approach-before-after.svg" data-pswp-width="960" data-pswp-height="1040">
+    <img src="/career-portfolio/assets/images/insurance-contract-integration-design-approach-before-after.svg" alt="契約変更や外部応答の組み合わせごとに処理を定義する方針から、契約履歴に基づく今後の連携の要否、取得実績との照合で求めた未取得日、外部システムへの登録状況をもとに、登録要求・過去データの取得要求・連携停止要求のうち必要な要求を判定する方針に転換したことを示す概念図。" width="960" height="1040" />
+  </a>
+  <figcaption><a href="/career-portfolio/assets/images/insurance-contract-integration-design-approach-before-after.svg" data-pswp-width="960" data-pswp-height="1040">図を拡大表示する</a></figcaption>
+</figure>
+
+<p><em>図は設計上の考え方を一般化したものであり、実際のシステム構成や内部の処理手順を再現したものではありません。</em></p>
+
+<h3 id="契約変更から対象期間を再構成する">契約情報の取り込みと契約履歴の再構成</h3>
+
+<p>まず、契約管理システムから届く固定長ファイルをDBに取り込む処理を実装しました。再処理に備えて受信内容をそのまま保存し、各項目を所定のバイト位置で切り出してDBに格納しました。</p>
+
+<p>取り込んだ契約情報から、契約者や保険対象などがそれぞれいつからいつまで有効だったのかを求めます。</p>
+
+<p>例えば、保険対象が4月1日からはA、4月20日からはBだと分かっているところに、4月10日付でCに変更するという情報が届いたとします。
+この場合、最後に届いたCへの変更が有効なのは、Bに切り替わる前日の4月19日までです（下図）。変更を受信するたびに保険対象を上書きしてしまうと、4月20日以降の対象までCになってしまいます。</p>
+
+<figure class="case-study-flow">
+  <a href="/career-portfolio/assets/images/insurance-contract-integration-history-timeline.svg" data-pswp-width="960" data-pswp-height="468">
+    <img src="/career-portfolio/assets/images/insurance-contract-integration-history-timeline.svg" alt="4月1日付のA、4月20日付のB、4月10日付のCの順で契約変更が届く例。Cの受信前は4月1〜19日がA、4月20日以降がB。Cの受信後は4月1〜9日がA、4月10〜19日がC、4月20日以降はBのままとなる。" width="960" height="468" />
+  </a>
+  <figcaption><a href="/career-portfolio/assets/images/insurance-contract-integration-history-timeline.svg" data-pswp-width="960" data-pswp-height="468">図を拡大表示する</a></figcaption>
+</figure>
+
+<p>そこで、受信済みの変更情報を有効日順に扱い、契約者と保険対象それぞれの適用期間を求めるSQLを、ウィンドウ関数とCTE（<code class="language-plaintext highlighter-rouge">WITH</code>句）を使って実装しました。</p>
+
+<h3 id="契約履歴の参照時の性能を確保する">契約履歴の参照時の性能を確保する</h3>
+
+<p>契約履歴は複数の機能から参照されます。履歴を再構成するSQLは複雑で、契約変更の件数が増えるほど計算に時間がかかるため、参照するたびに計算し直す方式は避けたいと考えました。</p>
+
+<p>契約情報の取り込みは日次で行うため、その都度一度だけ履歴を再構成すれば十分です。そこで、<strong>PostgreSQLのマテリアライズドビューに計算結果を保持し、各機能の参照条件に合わせてインデックスを設定</strong>しました。</p>
+
+<p>契約情報の取込後、<code class="language-plaintext highlighter-rouge">REFRESH MATERIALIZED VIEW</code> を実行して履歴を一括更新する構成です。<a href="/career-portfolio/cases/postgresql-test-data/">5年後を想定したデータを用意した性能テスト</a>でも、更新時間は問題になりませんでした。</p>
+
+<h3 id="翌日の応答から連携先の状態を把握する">翌日の応答から連携先の状態を把握する</h3>
+
+<p>外部連携は日次のファイル交換で、当日の要求すべてに対して翌日に応答が返る仕様でした。要求と応答はそれぞれDBに保存し、応答を取り込んでから、連携先での登録状況を表すテーブルを更新しました。</p>
+
+<p>また、連携先がどのようなキーでデータを管理しているかを事前に確認し、自システムでも同じ単位で登録状況を管理しました。（ただし、自システムで把握できるのは、受信した応答から分かる範囲に限られます。）登録状況は契約履歴やデータ取得実績から求めた判定材料と照合し、次に送る要求を判断するために用いました。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">判断材料</span></th>
+      <th>日次バッチの処理</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">同じ要求を送信済みで応答待ち</span></td>
+      <td>重複する要求を送らない</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">登録は受け付けられたが、データ提供の条件が未充足</span></td>
+      <td>登録を再要求せず、条件が整うまで待つ</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">応答コードが契約情報の不整合を示している</span></td>
+      <td>再要求を抑止し、業務担当者が内容を確認できるよう一覧に出力する</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h3 id="取得結果が0件の日と取得していない日を区別する">取得結果が0件の日と、取得していない日を区別する</h3>
+
+<p>ある日付のデータがDBに1件もなかった場合、その日についてはまだ要求していないのか、すでに要求して結果が0件だったのか、取得したデータだけを見ても区別できません。どちらも未取得とみなすと、結果が0件の日については翌日以降も同じ要求を送り続けてしまいます。</p>
+
+<p>そこで、取得したデータとは別に、保険対象ごとにどの日付の取得が完了したかを記録しました。結果が0件でも、取得が完了した日は次回の要求対象から除外します。</p>
+
+<h3 id="関係者への提案">関係者への提案</h3>
+
+<p>この設計案について、状態遷移図やデータモデル、障害復旧を考慮したジョブ構成、各Stepの処理を約1週間でPowerPointにまとめました。入力例を使い、DBの状態がどう変わり、その結果どのような要求を送ることになるのかを関係者に説明しました。この提案が採用され、開発に着手しました。</p>
+
+<h2 id="implementation">外部連携バッチの実装と作業分担</h2>
+
+<h3 id="sqlによる未取得日の抽出とjavaによる期間集約">SQLによる未取得日の抽出とJavaによる期間集約</h3>
+
+<p>過去のデータを要求する際は開始日と終了日を指定する仕様だったため、未取得の日付が飛び飛びになっている場合は、連続する日付ごとに期間を分ける必要がありました。</p>
+
+<p>例えば、4月1日から10日までが取得対象で、途中に取得済みの日がある場合を考えます。次の架空の例では、取得対象を2つの期間に分け、それぞれ別の日に取得要求を送る必要があります。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">処理</span></th>
+      <th>日付・期間</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">契約履歴から求めた取得対象期間</span></td>
+      <td>4月1日〜10日</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">取得済みの日付</span></td>
+      <td>4月1日、2日、5日、9日、10日</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">SQLで抽出した未取得日</span></td>
+      <td>4月3日、4日、6日、7日、8日</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">Javaでまとめた未取得期間</span></td>
+      <td>4月3日〜4日、4月6日〜8日の2期間</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Spring BatchのReaderで実行するSQLでは、<code class="language-plaintext highlighter-rouge">generate_series()</code> で取得対象期間の日付を列挙し、取得実績と照合して未取得日を抽出しました。複雑なSQLは、保守性を高めるため、CTEで処理を段階的に分け、各段階でどういう条件のデータを抽出しているのか、なぜその条件が必要なのかをコメントに残しました。</p>
+
+<p>未取得日の最小値と最大値をそのまま使うと、取得済みの4月5日まで要求に含まれてしまいます。そこで、「未取得日を順に読み、日付が連続している間は同じ期間にまとめ、日付が飛んだところで区切る」処理をJavaで実装する方針としました。</p>
+
+<h3 id="私とチームメンバーの担当範囲">私とチームメンバーの担当範囲</h3>
+
+<p>私は中核となるSQLとReader・Processor・Writerの主要部分を実装しました。未取得日の集約のほか、外部連携用の文字列の加工、要求の組み立て、応答結果のDBへの反映もJavaで行いました。</p>
+
+<p>約4名のチームでは私がリーダーを務め、開発経験の浅いメンバーには連携対象としてDBに登録されたレコードを外部連携用のファイルに出力する処理などを任せ、実装内容をレビューしました。</p>
+
+<p>若手へのタスクの割り振りやレビューでの指導例は、<a href="/career-portfolio/cases/spring-batch-team-development/">Spring Batch開発チームの運営と若手メンバーの育成</a>にまとめています。</p>
+
+<h2 id="recovery">障害時の再実行</h2>
+
+<p>連携ファイルは、送信側がS3バケットに配置し、受信側が決められた時刻に取得する仕組みでした。そのため、ファイルを配置した後に障害が起きても、相手が取得する前であれば、再実行して作り直したファイルで上書きできました。</p>
+
+<p>全件を処理し直しても連携の締め切りに間に合うだけの時間があったため、外部システムへの送信前のバッチで障害が発生した場合は、原則として先頭から再実行する方式を採用しました。DB更新についても、同じ入力で再実行しても結果が変わらないよう、冪等性を考慮して設計しました。送信後の障害については、別の手順で復旧することになっていました。</p>
+
+<h2 id="automated-testing">ローカル自動テスト</h2>
+
+<h3 id="契約履歴を再構成するsqlを約60ケースで検証">契約履歴を再構成するSQLを約60ケースで検証</h3>
+
+<p>マテリアライズドビューの更新を独立したStepにしたことで、契約履歴の再構成処理を外部連携処理から切り離してテストできました。</p>
+
+<p>契約変更のパターンごとに入力データと期待する契約履歴を用意し、JUnitから更新Stepを実行しました。更新後のビューの内容をDbUnitで期待結果と照合することで、<strong>どの変更パターンで履歴の再構成に問題が生じるか</strong>を確認できました。</p>
+
+<h3 id="複数年分の日次処理を連続実行">複数年分の日次処理を連続実行</h3>
+
+<p>外部システムへの要求から応答の取り込みまでには複数日の処理が関わるため、1日分のバッチだけでは、外部連携に関する一連の処理が正しく機能するかを確認できませんでした。</p>
+
+<p>例えば、登録要求を送った日のテストだけでは、翌日に届く応答を取り込んで登録状況が更新されるか、その後に同じ登録を要求してしまわないかまでは確認できません。</p>
+
+<p>そこで、<strong>JUnitからSpring Batchを処理日付ごとに繰り返し起動し、複数年分の日次処理を連続実行したうえで、最終的なDB状態を自動検証する</strong>仕組みを作りました。</p>
+
+<figure class="case-study-flow">
+  <a href="/career-portfolio/assets/images/insurance-contract-integration-local-automated-test.png" data-pswp-width="1672" data-pswp-height="941">
+    <img src="/career-portfolio/assets/images/insurance-contract-integration-local-automated-test.png" alt="Excelの初期値・期待値からVBAでDbUnit用XMLを生成し、初期データ投入後にJUnitでSpring Batchを日付順に連続実行して最終DB状態と期待値を比較する流れ。LocalStackで入出力を代替し、簡易Mockで外部応答を生成する概念図。" width="1672" height="941" />
+  </a>
+  <figcaption><a href="/career-portfolio/assets/images/insurance-contract-integration-local-automated-test.png" data-pswp-width="1672" data-pswp-height="941">図を拡大表示する</a></figcaption>
+</figure>
+
+<p>Excelで初期データと期待結果を作成し、自作したVBAでDbUnit用のXMLに変換しました。DbUnitで初期データを投入した後に日次バッチを連続実行し、最終的なDBの内容を期待結果のXMLと照合します。</p>
+
+<p>S3相当のファイル入出力にはLocalStackを使用し、外部システムからの応答はJavaで作成した簡易モックで代替しました。これにより、AWS上のバッチ実行基盤や実際の外部システムを使用せずに、日をまたいで変化する業務データをローカルで繰り返し検証できました。</p>
+
+<p><em>図はテストの構成要素と検証の流れを一般化したものであり、実際の環境構成を再現するものではありません。</em></p>
+
+<h2 id="results">成果</h2>
+
+<p>約2か月間設計方針が定まらなかった外部システムへの要求処理について、約1週間で設計案をまとめ、関係者の合意を得ました。この方針に基づいて複雑な連携要件を満たす処理を設計・実装し、チームとして納期に余裕を持って担当機能を完成させました。</p>
+
+<p>また、5年後のデータ量を想定した性能テストでも、マテリアライズドビューの更新時間は問題になりませんでした。日次バッチ全体も外部連携の締め切りまでに十分な余裕を持って完了しました。</p>
+
+<p>外部システムへの要求処理に関する不具合は、実装段階のローカル自動テストで発見・修正しました。その後のAWS環境でのシナリオテストでは、担当範囲で新たな不具合は検出されませんでした。</p>
+
+<h2 id="related-cases">関連する実績</h2>
+
+<p>同じ案件で担当したシナリオテストと、性能テストに向けたデータ準備を別記事にまとめています。</p>
+
+<ul>
+  <li><a href="/career-portfolio/cases/daily-batch-validation/">約5年分の日次バッチを2名で検証し、約3週間で完了</a>。テストリーダーとして、AWS環境でのバッチ実行と結果確認の手順を見直しました。</li>
+  <li><a href="/career-portfolio/cases/postgresql-test-data/">PostgreSQLで1億件超の性能テストデータを生成</a>。5年分のデータが蓄積した状態で1日分の処理時間を測るため、関連テーブル間の整合性を保つテストデータを用意しました。</li>
+</ul>
+
+<hr />
+
+<p><em>本記事は、担当した実案件での経験を基に、業務・連携仕様や設計内容を一般化して記述しています。図は説明用の概念図であり、特定の企業の実際の内部設計や構成を再現したものではありません。</em></p>
+
+<p><a href="/career-portfolio/cases/">実績一覧に戻る</a></p>
+
+</article>
+
+            
+          
+        
+      </main>
+      <footer>
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+        
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist" target="_blank" rel="noopener">orderedlist</a></small></p>
+      </footer>
+    </div>
+  </body>
+</html>

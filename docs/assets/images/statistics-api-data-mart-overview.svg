@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="title desc">
+  <title id="title">統計データAPIとデータマートの構成</title>
+  <desc id="desc">DWHのデータを集計バッチであらかじめ集計し、データマートへ保存する。利用者からのリクエストに対し、統計データAPIはDWHではなくデータマートから集計済みデータをSQLで取得して返す。</desc>
+  <defs>
+    <marker id="batch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526579"/></marker>
+    <marker id="api-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#087f70"/></marker>
+  </defs>
+  <rect width="960" height="480" fill="#fff"/>
+  <g font-family="Noto Sans CJK JP, Noto Sans JP, Hiragino Kaku Gothic ProN, Yu Gothic, Meiryo, sans-serif" fill="#193049">
+    <!-- 上段：リクエストとは別に行う事前集計 -->
+    <rect x="24" y="24" width="912" height="215" rx="12" fill="#f3f6fa" stroke="#d8e1ec" stroke-width="2"/>
+    <text x="44" y="62" font-size="27" font-weight="700">事前集計（バッチ処理）</text>
+
+    <path d="M54 112 Q154 79 254 112 V192 Q154 225 54 192Z" fill="#fff" stroke="#8298b0" stroke-width="2"/>
+    <ellipse cx="154" cy="112" rx="100" ry="16" fill="#e3ebf4" stroke="#8298b0" stroke-width="2"/>
+    <text x="154" y="159" text-anchor="middle" font-size="28" font-weight="700">DWH</text>
+    <text x="154" y="187" text-anchor="middle" font-size="20" fill="#526579">大量の収集データ</text>
+
+    <rect x="362" y="102" width="220" height="105" rx="10" fill="#fff" stroke="#8298b0" stroke-width="2"/>
+    <text x="472" y="148" text-anchor="middle" font-size="27" font-weight="700">集計バッチ</text>
+    <text x="472" y="181" text-anchor="middle" font-size="20" fill="#526579">期間ごとに集計</text>
+
+    <path d="M686 112 Q792 79 898 112 V192 Q792 225 686 192Z" fill="#e7f5f0" stroke="#087f70" stroke-width="2"/>
+    <ellipse cx="792" cy="112" rx="106" ry="16" fill="#cde9df" stroke="#087f70" stroke-width="2"/>
+    <text x="792" y="159" text-anchor="middle" font-size="26" font-weight="700" fill="#08685b">データマート</text>
+    <text x="792" y="187" text-anchor="middle" font-size="20" fill="#08685b">集計済みデータ</text>
+
+    <path d="M258 155H350" fill="none" stroke="#526579" stroke-width="3" marker-end="url(#batch-arrow)"/>
+    <path d="M587 155H674" fill="none" stroke="#526579" stroke-width="3" marker-end="url(#batch-arrow)"/>
+    <text x="630" y="138" text-anchor="middle" font-size="18" font-weight="700" fill="#526579">格納</text>
+
+    <!-- 下段：APIの検索経路 -->
+    <rect x="24" y="280" width="912" height="176" rx="12" fill="#f0f8f5" stroke="#c6dfd9" stroke-width="2"/>
+    <text x="44" y="318" font-size="27" font-weight="700" fill="#08685b">APIリクエスト時</text>
+
+    <rect x="54" y="337" width="200" height="94" rx="10" fill="#fff" stroke="#8298b0" stroke-width="2"/>
+    <text x="154" y="392" text-anchor="middle" font-size="26" font-weight="700">API利用者</text>
+    <rect x="686" y="337" width="212" height="94" rx="10" fill="#fff" stroke="#087f70" stroke-width="2"/>
+    <text x="792" y="392" text-anchor="middle" font-size="25" font-weight="700" fill="#08685b">統計データAPI</text>
+
+    <path d="M260 363H674" fill="none" stroke="#087f70" stroke-width="3" marker-end="url(#api-arrow)"/>
+    <text x="472" y="352" text-anchor="middle" font-size="23" fill="#08685b">リクエスト</text>
+    <path d="M680 413H266" fill="none" stroke="#087f70" stroke-width="3" marker-end="url(#api-arrow)"/>
+    <text x="472" y="401" text-anchor="middle" font-size="23" fill="#08685b">統計データを返却</text>
+
+    <!-- APIの参照先はDWHではなくデータマート -->
+    <path d="M766 337V221" fill="none" stroke="#087f70" stroke-width="3" marker-end="url(#api-arrow)"/>
+    <path d="M818 217V326" fill="none" stroke="#087f70" stroke-width="3" marker-end="url(#api-arrow)"/>
+    <text x="754" y="266" text-anchor="end" font-size="21" font-weight="700" fill="#08685b">SQLで検索</text>
+    <text x="830" y="266" font-size="20" fill="#08685b">取得結果</text>
+  </g>
+</svg>

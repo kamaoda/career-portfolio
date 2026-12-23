@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>ダンス動画検索サイト「Cosmo Dancing」の開発・運営 | ポートフォリオ</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="ダンス動画検索サイト「Cosmo Dancing」の開発・運営" />
+<meta property="og:locale" content="ja" />
+<meta name="description" content="VTuberのダンス動画を楽曲名などから探せる非公式ファンサイトを個人で運営。データモデル、静的配信・ブラウザ内検索の設計、Codexを利用した開発・運営。" />
+<meta property="og:description" content="VTuberのダンス動画を楽曲名などから探せる非公式ファンサイトを個人で運営。データモデル、静的配信・ブラウザ内検索の設計、Codexを利用した開発・運営。" />
+<link rel="canonical" href="https://kamaoda.github.io/career-portfolio/cases/cosmo-dancing/" />
+<meta property="og:url" content="https://kamaoda.github.io/career-portfolio/cases/cosmo-dancing/" />
+<meta property="og:site_name" content="ポートフォリオ" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="ダンス動画検索サイト「Cosmo Dancing」の開発・運営" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"VTuberのダンス動画を楽曲名などから探せる非公式ファンサイトを個人で運営。データモデル、静的配信・ブラウザ内検索の設計、Codexを利用した開発・運営。","headline":"ダンス動画検索サイト「Cosmo Dancing」の開発・運営","url":"https://kamaoda.github.io/career-portfolio/cases/cosmo-dancing/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/career-portfolio/assets/css/style.css?v=">
+    <link rel="stylesheet" href="/career-portfolio/assets/css/site.css">
+
+<link rel="stylesheet" href="/career-portfolio/assets/vendor/photoswipe/photoswipe.css">
+<link rel="stylesheet" href="/career-portfolio/assets/css/case-study.css">
+<script type="module" src="/career-portfolio/assets/js/image-viewer.js"></script>
+
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <div class="wrapper">
+      <header>
+        <p class="site-title"><a href="/career-portfolio/">ポートフォリオ</a></p>
+
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+      </header>
+      <main id="main" tabindex="-1">
+        
+        
+        
+        
+          
+            
+              <article class="case-study">
+  <h1 id="ダンス動画検索サイトcosmo-dancingの開発運営">ダンス動画検索サイト「Cosmo Dancing」の開発・運営</h1>
+
+<h2 id="overview">概要</h2>
+
+<p>2026年3月から、あるVTuberのダンスを検索できる非公式ファンサイト「<a href="https://cosmo-dancing.cosmodancing0912.workers.dev/" target="_blank" rel="noopener">Cosmo Dancing</a>」を開発・運営しています。楽曲名やアーティスト名、コラボ相手からダンスを探し、ライブ配信の途中に登場するダンスも、その場面から再生できます。2026年12月時点で、<strong>動画・配信490本以上、ダンス披露500回以上、楽曲350曲以上</strong>を掲載しています。</p>
+
+<p>サイトの企画、技術選定、データモデルなどの設計、動作確認から日々の運営までを私が担当しています。コードの実装やテストコードの作成、登録する動画の楽曲情報などの調査とデータ作成は、主にCodexに依頼しています。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">項目</span></th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">公開サイト</span></td>
+      <td><a href="https://cosmo-dancing.cosmodancing0912.workers.dev/" target="_blank" rel="noopener">Cosmo Dancing</a></td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">インフラ利用料</span></td>
+      <td>Cloudflareの無料枠を利用し、月額0円</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">主な技術</span></td>
+      <td>TypeScript、Next.js、React、Chakra UI、YAML、SQLite、Prisma、Cloudflare Workers・R2、Playwright、Codex</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<nav aria-label="目次">
+
+  <p><strong>目次</strong></p>
+
+  <ul>
+    <li><a href="/career-portfolio/cases/cosmo-dancing/#overview">概要</a></li>
+    <li><a href="/career-portfolio/cases/cosmo-dancing/#background">背景と課題</a></li>
+    <li><a href="/career-portfolio/cases/cosmo-dancing/#data-design">動画とパフォーマンスのデータ設計</a></li>
+    <li><a href="/career-portfolio/cases/cosmo-dancing/#architecture">システム構成：静的配信・検索・画像共有</a></li>
+    <li><a href="/career-portfolio/cases/cosmo-dancing/#design-review">Codexの設計案の検討</a></li>
+    <li><a href="/career-portfolio/cases/cosmo-dancing/#content-workflow">Codex Skillを使った動画の登録と公開承認</a></li>
+    <li><a href="/career-portfolio/cases/cosmo-dancing/#features">機能追加と一覧表示の改善</a></li>
+    <li><a href="/career-portfolio/cases/cosmo-dancing/#testing">自動テストと実機での動作確認</a></li>
+    <li><a href="/career-portfolio/cases/cosmo-dancing/#codexに渡す開発ルールの見直し">Codexに渡す開発ルールの見直し</a></li>
+    <li><a href="/career-portfolio/cases/cosmo-dancing/#results">成果と運用状況</a></li>
+    <li><a href="/career-portfolio/cases/cosmo-dancing/#next-steps">今後の課題</a></li>
+  </ul>
+
+</nav>
+
+<h2 id="background">背景と課題</h2>
+
+<p>開発当時、iOS版YouTubeアプリではチャンネルを指定して動画を検索することができず、曲名の一部を入力しても目的のダンスが見つからないことがありました。例えば「FANTASTIC DISCOTHEQUE」という楽曲のダンス動画を探す際、検索欄に「disco」と入力してもヒットしませんでした。「discotheque」まで入力すれば目的の動画が表示されるものの、関係のない楽曲の動画も一緒に表示され、目当ての動画を見分けにくい状態でした。</p>
+
+<p>そこで、曲名の一部などで目当てのダンスを探せるサイトを作ることにしました。また、個人で無理なく運営を続けられるよう、動画の登録にかかる手間と毎月のインフラ利用料を抑えることも重視しました。</p>
+
+<h2 id="data-design">動画とパフォーマンスのデータ設計</h2>
+
+<p>YouTube Shortsは1本につき1曲のダンスであることが多いのに対し、ライブ配信では1本の動画に複数のダンスが含まれ、同じ曲を複数回踊ることもあります。動画そのものではなく個々のダンスを検索対象にするため、YouTube動画とパフォーマンスを分けて管理しています。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">データ</span></th>
+      <th>管理する内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">Video</span></td>
+      <td>YouTube動画のID、公開日時、タイトルなど</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">Performance</span></td>
+      <td>楽曲ID、再生開始位置、コラボ相手など</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">Song</span></td>
+      <td>楽曲名、別表記、関連アーティストなど</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">Artist</span></td>
+      <td>アーティスト名、別表記など</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>1件のVideoに複数のPerformanceを紐付け、各Performanceから楽曲を参照する構成です。これにより、ライブ配信に含まれるダンスも、楽曲や再生開始位置に基づいて個別に検索できます。</p>
+
+<p>データの登録・編集にはYAMLを使っています。動画・楽曲・アーティストごとにファイルを分け、個々のパフォーマンスは動画のファイル内に記述します。ビルド時にはYAMLの内容を検証してSQLiteに取り込み、検索や集計に使うパフォーマンスは独立したテーブルに格納します。</p>
+
+<figure class="case-study-flow">
+  <a href="/career-portfolio/assets/images/cosmo-dancing-data-model.svg" data-pswp-width="1834" data-pswp-height="1278">
+    <img src="/career-portfolio/assets/images/cosmo-dancing-data-model.svg" alt="Cosmo Dancingの論理データモデルと、編集用YAMLからSQLiteへの検証・変換を示す設計図。" width="1834" height="1278" />
+  </a>
+  <figcaption>論理モデルを基準に、編集用YAMLと検索・集計用SQLiteを設計。<a href="/career-portfolio/assets/images/cosmo-dancing-data-model.svg" data-pswp-width="1834" data-pswp-height="1278">図を拡大表示する</a></figcaption>
+</figure>
+
+<h2 id="architecture">システム構成：静的配信・検索・画像共有</h2>
+
+<h3 id="検索用データをいつ用意するか">静的生成方式を選んだ理由</h3>
+
+<p>掲載対象は一人のVTuberのダンスに限っているため、将来的にも動画数は1,000〜3,000本程度と見込んでいます。検索用データが更新されるのも、私が動画を登録・修正したときだけです。</p>
+
+<p>この規模と更新頻度であれば、DBサーバーを常時稼働させる必要はないと判断しました。そこで、ビルド時に検索用データもまとめて生成し、通常の閲覧や検索は静的に配信したデータを使ってブラウザ内で完結させる方式を採用しました。画像共有のための動的処理については後述します。</p>
+
+<p><strong>データ管理・配信構成</strong></p>
+
+<figure class="case-study-flow">
+  <a href="/career-portfolio/assets/images/cosmo-dancing-architecture.png" data-pswp-width="1840" data-pswp-height="1040">
+    <img src="/career-portfolio/assets/images/cosmo-dancing-architecture.png" alt="Cosmo Dancingのシステムアーキテクチャ図。Codex SkillによるYAML作成と人間のレビュー・承認、ビルド時の検証・SQLiteへの取込・Next.jsによる静的生成、Cloudflareでの静的配信とWorker・R2による共有機能を示す。" width="1840" height="1040" />
+  </a>
+  <figcaption>コンテンツの作成・承認から、ビルド・静的配信と共有機能までの構成。<a href="/career-portfolio/assets/images/cosmo-dancing-architecture.png" data-pswp-width="1840" data-pswp-height="1040">図を拡大表示する</a></figcaption>
+</figure>
+
+<p>配信にはCloudflareの無料枠を利用しています。独自ドメインは取得せず、<code class="language-plaintext highlighter-rouge">workers.dev</code>のサブドメインで公開しています。</p>
+
+<h3 id="入力中の候補と検索結果をどう絞り込むか">検索候補と検索結果の絞り込み</h3>
+
+<p>ビルド時にPrismaでSQLiteから公開対象のパフォーマンスと検索候補を取得します。楽曲名、動画タイトル、アーティスト名、コラボ相手の名前を検索用に正規化し、一覧データに含めています。</p>
+
+<ul>
+  <li><strong>キーワード検索</strong>では、入力した文字列を正規化し、一覧データを部分一致で絞り込みます。</li>
+  <li><strong>入力中の候補表示</strong>では、別表記や読みも照合します。入力した文字が検索語の部分列（subsequence）になっていれば抽出対象とします。</li>
+  <li><strong>候補を選択したとき</strong>は、楽曲やアーティストなどのIDで抽出します。</li>
+</ul>
+
+<p>検索条件はURLに残しています。例えば、特定の年に公開された動画だけを表示した状態で、同じ条件をほかの人に共有できます。</p>
+
+<h3 id="共有画像の保存と配信を担う動的処理">共有画像の保存と配信を担う動的処理</h3>
+
+<p>「<a href="https://cosmo-dancing.cosmodancing0912.workers.dev/features/my-dance-picks/" target="_blank" rel="noopener">私が選ぶダンス3選</a>」という機能では、利用者が選択した3件のダンスをまとめた画像を生成し、共有URLのOGP画像として表示します。</p>
+
+<p>画像共有には、静的配信だけでは対応できないため、Cloudflare WorkerとR2を使った動的処理を用意しました。ブラウザで生成した画像をWorkerが受け取り、検証したうえで非公開のR2バケットに保存する構成です。</p>
+
+<h2 id="design-review">Codexの設計案の検討</h2>
+
+<h3 id="計画を読んで自分が伝え忘れた要件を探す">要件と実装計画の確認</h3>
+
+<p>機能を追加するときは、ChatGPTを使って要件を整理したうえで、Codexのプランモードで設計案と実装計画を作成してもらいます。私はその内容を読み、伝え忘れていた要件や、実際の運用で問題になりそうな点がないかを確認しています。</p>
+
+<h3 id="再生位置を直しても変わらないパフォーマンスid">再生位置を直しても変わらないパフォーマンスID</h3>
+
+<p>同じ配信で同じ曲を複数回踊ることもあるため、それぞれのパフォーマンスを異なるIDで管理する必要があります。また、登録漏れのダンスを後から追加したり、再生開始位置を修正したりしても、既存のIDは変わらないようにしたいと考えました。</p>
+
+<p>YAMLを手作業で編集する場合もあるので、自分でも採番しやすく、IDを見れば対象の動画が分かる形式を前提に検討しました。</p>
+
+<p>下表の最初の3案はCodexからの提案で、4案目は私が考えました。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">IDの候補</span></th>
+      <th>問題・判断</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">動画ID + 動画内での披露順</span></td>
+      <td>途中に登録漏れのダンスを追加すると後続のIDが変わってしまう</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">動画ID + 楽曲ID</span></td>
+      <td>同じ動画内で同じ曲を複数回踊る場合に区別できない</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">動画ID + 開始時刻</span></td>
+      <td>再生位置を修正するとIDも変わってしまう</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key"><strong>動画ID + 初回に設定した開始時刻</strong></span></td>
+      <td><strong>採用。再生位置や表示順を後から修正してもIDを維持できる</strong></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>例えば、配信開始から600秒の位置にあるダンスを登録し、後から冒頭を見逃さないように590秒から再生したくなった場合、次のように開始位置だけを修正します。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">項目（架空のIDによる例）</span></th>
+      <th>初回登録</th>
+      <th>修正後</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">パフォーマンスID</span></td>
+      <td><code class="language-plaintext highlighter-rouge">videoid_abc_t0600</code></td>
+      <td><code class="language-plaintext highlighter-rouge">videoid_abc_t0600</code></td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">再生開始位置（秒）</span></td>
+      <td>600</td>
+      <td>590</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>この形式であれば、アプリケーションのコードにパフォーマンスIDを直接記述する場合でも、IDからYouTubeの動画IDと最初に設定した開始時刻が分かります。実際に動画を再生し、意図したダンスを指定できているかを確認する際にも便利です。</p>
+
+<h2 id="content-workflow">Codex Skillを使った動画の登録と公開承認</h2>
+
+<h3 id="従来の更新方法と課題">従来の更新方法と課題</h3>
+
+<p>当初は、YouTubeや音楽情報サービス（MusicBrainz）から情報を取得してYAMLを生成するCLIを使って動画を登録していました。しかし、CLIでは楽曲情報を取得できなかったり、同じ楽曲がすでに登録されているかを十分に判定できなかったりしたため、人手で追加調査や修正を行う必要がありました。</p>
+
+<p>また、CLIの実行からコミット・プッシュまでPCで操作する必要があり、日常的なデータ追加の負担になっていました。</p>
+
+<h3 id="codex-skillを利用した更新フロー">Codex Skillを利用した更新フロー</h3>
+
+<p>そこで、CLIに楽曲情報を調査・照合するための処理を追加するよりも、これらの作業をCodexに任せることにしました。動画登録用のCodex Skillを作成し、調査からYAMLの編集、検証までの手順を定めました。</p>
+
+<ol>
+  <li><strong>更新依頼：</strong> 人間がYouTube動画のURLを指定する。</li>
+  <li><strong>調査・データ作成：</strong> Codexが楽曲・アーティストの情報を調査し、既存データと照合してYAMLを追加・修正する。</li>
+  <li><strong>自動検証：</strong> Codexがスキーマと参照整合性をスクリプトで検証し、SQLiteへのインポートを確認する。</li>
+  <li><strong>内容確認：</strong> Codexが作成したYAMLと調査に使ったURLを提示し、それを人間が確認する。</li>
+  <li><strong>公開：</strong> 人間の承認後にCodexがコミット・プッシュ・デプロイする。</li>
+</ol>
+
+<p>スキーマや参照整合性はプログラムで検証できますが、指定された楽曲IDが実際に動画で使用されている楽曲のものかどうかまでは自動で確認できていません。そのため、Codexが提示する調査結果や実際の動画をもとに、公開前に私がYAMLの内容を確認します。</p>
+
+<p>サイトの開発時に初期データを用意した際も、Codexが作成した動画・楽曲・アーティストのYAMLファイル計1,000件以上を、私がすべて確認し、誤りや不足を修正しました。</p>
+
+<h3 id="改善前改善後の人間の作業の比較">改善前・改善後の人間の作業の比較</h3>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">項目</span></th>
+      <th>改善前</th>
+      <th>改善後</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">調査・データ作成</span></td>
+      <td>CLIで取得できない情報の追加調査、既存データとの照合と修正</td>
+      <td>調査・照合とYAMLの作成をCodexに依頼し、提示された情報を確認・修正</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">検証・公開</span></td>
+      <td>PCから検証コマンドを実行し、コミット・プッシュ</td>
+      <td>Codexから提示された内容を確認した後に公開を承認</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">作業環境</span></td>
+      <td>PCでの操作が必要</td>
+      <td>スマートフォンからも更新可能</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h2 id="features">機能追加と一覧表示の改善</h2>
+
+<h3 id="検索以外の機能追加">登録データを活用した機能の追加</h3>
+
+<p>公開当初は、楽曲名・アーティスト名・コラボ相手による検索のみ提供していました。その後は、登録済みのデータを使って関連するダンスを探せるようにしたほか、統計や特集、お気に入りのダンスを他の人に紹介する共有機能も追加しました。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">機能</span></th>
+      <th>目的・設計上の判断</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key"><a href="https://cosmo-dancing.cosmodancing0912.workers.dev/dances/oCmI57v90XY_t0000/related/" target="_blank" rel="noopener">関連ダンスをさがす</a></span></td>
+      <td>同じ楽曲を踊った別の動画や、同じアーティストが関わった楽曲を一覧表示。ユーザーが次のダンスと出会うための導線をつくるために追加した機能</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key"><a href="https://cosmo-dancing.cosmodancing0912.workers.dev/features/dance-stats/" target="_blank" rel="noopener">ダンス統計</a></span></td>
+      <td>継続的な活動や楽曲・コラボの記録を可視化。集計項目から動画一覧へ移動できるようにした</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key"><a href="https://cosmo-dancing.cosmodancing0912.workers.dev/features/ten-minute-challenge/" target="_blank" rel="noopener">10分で覚えて踊ってみた特集</a></span></td>
+      <td>短時間で振り付けを覚える能力を紹介。文章中心の説明を見直し、チャレンジの流れをイラストで表現</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key"><a href="https://cosmo-dancing.cosmodancing0912.workers.dev/features/idolmaster-dances/" target="_blank" rel="noopener">アイマス楽曲のダンス特集</a></span></td>
+      <td>アイマスファンに向けて、アイマス楽曲のダンスをまとめて紹介。実現のために内部のSongスキーマにタグを追加</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key"><a href="https://cosmo-dancing.cosmodancing0912.workers.dev/features/my-dance-picks/" target="_blank" rel="noopener">私が選ぶダンス3選</a></span></td>
+      <td>好きなダンスを気軽に紹介できる機能。共有URLに応じたOGP画像も生成</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p><a href="https://cosmo-dancing.cosmodancing0912.workers.dev/features/my-dance-picks/" target="_blank" rel="noopener">私が選ぶダンス3選</a>は、<a href="https://favo-music.com/album-nine/create" target="_blank" rel="noopener">favo-music</a>の「私を構成する9枚メーカー」を参考にしました。ダンスを選ぶ負担が大きくならないよう、参考にしたサービスの9枚より少ない3件を選ぶ形式にしました。</p>
+
+<h3 id="一覧表示の改善">一覧表示の改善</h3>
+
+<p>当初は下図のような大カードでパフォーマンスを表示していました。しかし、スマートフォンでは一画面に表示できる件数が少なく、目的のダンスを探す際に何度もスクロールする必要がありました。</p>
+
+<p>そこでリスト表示を追加したところ、今度はサムネイルが小さくなり、見覚えのある場面を画像から探しにくくなりました。</p>
+
+<p>この二つの問題を解消するため、サムネイルに文字情報を重ね、画像の大きさを保ちながらスマートフォンでも2列に並べられる小カードを作りました。現在は小カードを既定の表示とし、利用者は大カードやリスト表示にも切り替えられます。</p>
+
+<figure class="case-study-flow">
+  <a href="/career-portfolio/assets/images/cosmo-dancing-display-comparison.png" data-pswp-width="960" data-pswp-height="720">
+    <img src="/career-portfolio/assets/images/cosmo-dancing-display-comparison.png" alt="一覧表示方式の比較。大カードは詳細情報が豊富だが一覧性が低く、リストは一覧性が高いがサムネイルが小さい。現在の既定表示である小カードは、一覧性とサムネイルの視認性を両立する。" width="960" height="720" />
+  </a>
+  <figcaption>同じ画面サイズで大カード・リスト・小カードの一覧部分を比較。サムネイル画像や一部の文字情報はダミーデータに差し替えています。<a href="/career-portfolio/assets/images/cosmo-dancing-display-comparison.png" data-pswp-width="960" data-pswp-height="720">図を拡大表示する</a></figcaption>
+</figure>
+
+<h2 id="testing">自動テストと実機での動作確認</h2>
+
+<p>開発当初はCodexが生成したコードも読んでいましたが、現在は変更のたびにソースコードを細かくレビューしてはいません。実装前に設計を確認し、実装後は自動テストの結果やPC・スマートフォンでの動作を確認しています。</p>
+
+<h3 id="実機での動作確認">実機での動作確認</h3>
+
+<p>PCやスマートフォンで実際にサイトを操作し、期待どおりに動作するかを確認しています。</p>
+
+<p>例えば、PCで検索候補をキーボードから選択しようとした際に、下矢印キーを一度押しただけで2番目の候補が選択されたり、Enterキーを押すと選択中の候補とは別の候補が確定したりする不具合を見つけました。</p>
+
+<p>また、iOSのブラウザでは、ハンバーガーメニューを一度閉じてから再び開いたり、ページを高速でスクロールしたりするとブラウザがクラッシュする不具合も見つけました。</p>
+
+<h3 id="不具合修正とリファクタリング">不具合修正とリファクタリング</h3>
+
+<p>不具合を見つけた際は、実際に起きたことと期待する動作をCodexに伝え、まず不具合を再現するテストコードを書いてもらいます。そのテストが修正前のコードで失敗することを確認してから、Codexに不具合の修正を依頼しています。修正後は同じテストを再度実行してもらいます。</p>
+
+<p>リファクタリングの際も、先にテストコードを書いてもらいます。ただし、この場合は現在の動作を維持することが目的なので、変更前のコードでテストが成功することを確認してからリファクタリングを行い、変更後も同じテストを実行するようCodexに指示しています。</p>
+
+<h3 id="画面の調整とビジュアル回帰テスト">画面の調整とビジュアル回帰テスト</h3>
+
+<p>開発当初は、画面の見た目を調整する際にも、先にテストを作成するようCodexに依頼していました。</p>
+
+<p>しかし、画面上の要素をどう配置すれば見やすくなるかなどは、実際に画面を見てから気づくこともあります。テストはすべて通っていても、出来上がった画面を見るとまだ調整したい点が見つかる、ということが何度もありました。</p>
+
+<p>そこで、現在は画面のレイアウトを検討している段階では、テストを先に作成せず、Codexに少しずつ変更を依頼しては、実際の画面を見て次の変更を考えるようにしています。</p>
+
+<p>一方、ある画面の調整を終えた後、別の画面を修正した際にレイアウトが崩れてしまうことが何度かありました。</p>
+
+<p>こうした意図しない表示の変化を検出するため、Codexに依頼してビジュアル回帰テストを導入しました。固定のテストデータを用意し、Playwrightで一覧カードや共有画面などをPCとスマートフォンそれぞれの画面サイズで撮影して、基準となるスクリーンショットと比較しています。</p>
+
+<h2 id="codexに渡す開発ルールの見直し">Codexに渡す開発ルールの見直し</h2>
+
+<p>Codexで開発・運営する中で、同じ問題が繰り返されないよう、<code class="language-plaintext highlighter-rouge">AGENTS.md</code>やSkillの指示を見直しています。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">発生した問題</span></th>
+      <th>対応</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">YAMLの追加だけでもローカルで長時間のフルビルドを実行する</span></td>
+      <td>YAMLのみの変更ではデータ検証とDBインポートだけを必須とし、ローカルではフルビルドを省略</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">動作変更時にテストが不足する</span></td>
+      <td>期待動作をテストで定義してから修正するTDDの手順を追加</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">UIのレイアウトを検討している段階でも変更のたびにテストを書く</span></td>
+      <td>UI変更の試行錯誤のときはテストを省略してよいことを明示</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">未承認のenumが追加される</span></td>
+      <td>合意されていないenumの追加を禁止</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h2 id="results">成果と運用状況</h2>
+
+<p>2026年12月時点で、動画・配信490本以上、ダンス披露500回以上、楽曲350曲以上を登録しています。楽曲名の一部を入力してダンスを検索できるほか、別表記や読みからも検索候補を探せます。ライブ配信に含まれるダンスの場合も、目当ての場面から再生できます。また、登録済みのデータを使った統計や特集、お気に入りのダンスを画像にして共有する機能も公開しています。</p>
+
+<p>個人で運営を続けるうえで重視していたインフラ利用料と動画登録の負担は、次のとおりです。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">項目</span></th>
+      <th>結果</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">インフラ利用料</span></td>
+      <td>Cloudflareの無料枠を利用し、月額0円</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">登録内容の確認にかかる時間</span></td>
+      <td>単純なShortsでは1本あたり1〜3分程度</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">更新作業</span></td>
+      <td>スマートフォンから動画の登録を依頼し、内容の確認と公開の承認まで完結</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>データ登録はCodexに依頼し、プログラムで検証できない登録内容の正しさは私が確認してから公開しています。機能追加や不具合修正でも、Codexに実装を任せながら、設計や必要なテスト、実機での動作を確認しています。</p>
+
+<h2 id="next-steps">今後の課題</h2>
+
+<p>現在はサイトを訪れる人がまだ少ないことが課題です。今後は、サイトを知ってもらう方法と、一度訪れた人がまた使いたくなるような機能改善を検討していきます。</p>
+
+<hr />
+
+<p><em>Cosmo Dancingは個人が運営する非公式ファンサイトです。対象のVTuber本人および所属事務所とは関係ありません。</em></p>
+
+<p><a href="/career-portfolio/cases/">実績一覧に戻る</a></p>
+
+</article>
+
+            
+          
+        
+      </main>
+      <footer>
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+        
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist" target="_blank" rel="noopener">orderedlist</a></small></p>
+      </footer>
+    </div>
+  </body>
+</html>

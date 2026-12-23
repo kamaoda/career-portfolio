@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>実績一覧 | ポートフォリオ</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="実績一覧" />
+<meta property="og:locale" content="ja" />
+<meta name="description" content="Java・SQLによる業務システムの設計・実装、統計データAPIの設計、開発チームの運営と新人研修教材の作成、検証の効率化、個人開発の事例を使用技術とともに紹介します。" />
+<meta property="og:description" content="Java・SQLによる業務システムの設計・実装、統計データAPIの設計、開発チームの運営と新人研修教材の作成、検証の効率化、個人開発の事例を使用技術とともに紹介します。" />
+<link rel="canonical" href="https://kamaoda.github.io/career-portfolio/cases/" />
+<meta property="og:url" content="https://kamaoda.github.io/career-portfolio/cases/" />
+<meta property="og:site_name" content="ポートフォリオ" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="実績一覧" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"Java・SQLによる業務システムの設計・実装、統計データAPIの設計、開発チームの運営と新人研修教材の作成、検証の効率化、個人開発の事例を使用技術とともに紹介します。","headline":"実績一覧","url":"https://kamaoda.github.io/career-portfolio/cases/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/career-portfolio/assets/css/style.css?v=">
+    <link rel="stylesheet" href="/career-portfolio/assets/css/site.css">
+
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <div class="wrapper">
+      <header>
+        <p class="site-title"><a href="/career-portfolio/">ポートフォリオ</a></p>
+
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="page">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+      </header>
+      <main id="main" tabindex="-1">
+        
+        
+        
+        
+          
+            
+              <h1 id="実績一覧">実績一覧</h1>
+
+<article class="case-card">
+
+  <h2 id="複雑な保険契約変更に対応する外部連携バッチの設計実装"><a href="/career-portfolio/cases/insurance-contract-integration/">保険契約履歴の再構成と外部連携バッチの設計・実装</a></h2>
+
+  <p>契約変更と外部システムからの応答の組み合わせが多く、外部システムへの要求内容を決める処理の設計方針が約2か月間定まりませんでした。そこでSQLで契約履歴を再構成し、登録状況やデータ取得実績と照合して要求を判定する方法を約1週間でまとめ、提案しました。この方針で中核処理を設計・実装し、チームとして納期に余裕を持って担当機能を完成させました。</p>
+
+  <p><strong>関連技術：</strong> Java / Spring Batch / PostgreSQL / SQL / JUnit / DbUnit / LocalStack / Excel VBA</p>
+
+</article>
+
+<article class="case-card">
+
+  <h2 id="spring-boot-development-foundation"><a href="/career-portfolio/cases/spring-boot-development-foundation/">Spring Boot開発基盤の構築とAPI開発支援</a></h2>
+
+  <p>バッチ開発を中心に経験してきたメンバーがWeb APIを開発できるよう、OpenAPIを使った仕様の共有方法やDocker Composeによる開発環境を整えました。また、例外応答・ログ出力を共通化し、APIの結合テストの方針と実装例を示しました。実装例として私が用意したAPIは担当メンバーが拡張し、共通処理とともに本番でも使われました。</p>
+
+  <p><strong>関連技術：</strong> Java / Spring Boot / MyBatis / OpenAPI / PostgreSQL / Docker Compose / LocalStack / Amazon S3 / JUnit 5</p>
+
+</article>
+
+<article class="case-card">
+
+  <h2 id="5年分の日次バッチ検証の効率化"><a href="/career-portfolio/cases/daily-batch-validation/">5年分の日次バッチ検証の効率化</a></h2>
+
+  <p>約5年分の日次バッチを途中の日付を飛ばさずに実行する必要がありましたが、当初の手作業による検証では1日に約2日分しか進みませんでした。そこで、AWS CLIを使って連続実行を自動化し、実行履歴で全日分の正常終了を確認する方法に変更しました。業務データの照合はテスト仕様で指定された約50か所で行いました。担当メンバーと私の2名で検証を進め、スクリプトの作成から検証完了までにかかった期間は約3週間です。</p>
+
+  <p><strong>関連技術：</strong> Spring Batch / AWS Fargate / AWS CLI / シェルスクリプト / SQL / Excel</p>
+
+</article>
+
+<article class="case-card">
+
+  <h2 id="statistics-api-data-mart"><a href="/career-portfolio/cases/statistics-api-data-mart/">統計データAPIの設計とデータマート更新方式の試作</a></h2>
+
+  <p>データ利活用サービスの新規開発で、複数の統計データ提供APIのインターフェースとSQL、集計結果を保持するデータマートを設計しました。また、再集計時にAPIによる参照への影響を抑えるため、対象期間のパーティションを差し替える方式を検討しました。PythonとPostgreSQLで試作し、準備したテーブルをパーティションとして取り付けられることを確認したうえで、手順を設計書に反映しました。</p>
+
+  <p><strong>関連技術：</strong> SQL / PostgreSQL / Python / AWS</p>
+
+</article>
+
+<article class="case-card">
+
+  <h2 id="既存の勤怠管理saasを活用した残業有給計算の自動化"><a href="/career-portfolio/cases/attendance-automation/">既存の勤怠管理SaaSとExcelによる月次集計の自動化</a></h2>
+
+  <p>社員ごとに手計算とダブルチェックを行っていた勤怠集計業務を改善するため、新規アプリの開発を依頼されました。既存のSaaSを調査し、入力ルールを見直せばExcelと組み合わせて約50人分を一括集計できると判断しました。私が全体設計と運用方法の検討を行い、計算式は主にメンバーが実装しました。変更後は担当者1名で、入力締め後の集計を通常1時間未満で終えられるようになりました。</p>
+
+  <p><strong>関連技術：</strong> 勤怠管理SaaS / CSV / Excel関数 / 条件付き書式</p>
+
+</article>
+
+<article class="case-card">
+
+  <h2 id="spring-batch-team-development"><a href="/career-portfolio/cases/spring-batch-team-development/">Spring Batch開発チームの運営と若手メンバーの育成</a></h2>
+
+  <p>4名前後のリモートチームのリーダーとして、メンバーの経験に合わせて作業分担やスケジュールを決めました。若手にはファイル出力から少しずつ難度の高い機能を任せ、最終的には結合テストまで担当できるようになりました。チームとしても納期に余裕を持って担当機能の開発を終えました。</p>
+
+  <p><strong>関連技術：</strong> Java / Spring Batch / SQL / DbUnit / Git</p>
+
+</article>
+
+<article class="case-card">
+
+  <h2 id="junit-training"><a href="/career-portfolio/cases/junit-training/">Claude Codeを活用した実習中心のJUnit研修教材の作成・導入</a></h2>
+
+  <p>座学中心だった新人向けJUnit研修を見直し、Claude Codeと学習内容や順序を検討して8段階の教材を作成しました。DockerとVS Code Dev Containersによる実行環境も用意し、JUnitでテストコードを書いた経験のない社員に試してもらいながら教材を改善しました。新しい教材を導入したことで、新人は実際にテストコードを実行しながら学習できるようになりました。</p>
+
+  <p><strong>関連技術：</strong> Java / JUnit 5 / AssertJ / Mockito / Spring Boot / Docker / VS Code Dev Containers / Gradle / Claude Code</p>
+
+</article>
+
+<article class="case-card">
+
+  <h2 id="postgresql-test-data"><a href="/career-portfolio/cases/postgresql-test-data/">PostgreSQLで1億件超の性能テストデータを生成</a></h2>
+
+  <p>5年分のデータが蓄積した状態での性能テストに必要なデータを用意するため、PC上での大容量ファイルの作成や転送を省き、PostgreSQL上で直接データを生成する方式を採用しました。関連する約10テーブルの間で整合性を保ちながら、最大のテーブルで1億件を超えるデータを生成しました。テストチームが実施した性能テストの結果もレビューしました。</p>
+
+  <p><strong>関連技術：</strong> PostgreSQL / SQL / 一時テーブル / generate_series() / CROSS JOIN</p>
+
+</article>
+
+<article class="case-card">
+
+  <h2 id="cosmo-dancing"><a href="/career-portfolio/cases/cosmo-dancing/">個人開発｜ダンス動画検索サイト「Cosmo Dancing」の開発・運営</a></h2>
+
+  <p>曲名などからダンスを検索し、ライブ配信の途中で披露されたダンスも、その場面から再生できるサイトを運営しています。2026年12月時点で動画・配信490本以上、ダンス披露500回以上を掲載しています。私は企画・設計・動作確認などを行い、主にCodexに実装やテストコードの作成、登録情報の調査を依頼しています。インフラ利用料は月額0円です。</p>
+
+  <p><strong>関連技術：</strong> Next.js / TypeScript / SQLite / Prisma / Cloudflare Workers / Codex</p>
+
+</article>
+
+            
+          
+        
+      </main>
+      <footer>
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="page">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+        
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist" target="_blank" rel="noopener">orderedlist</a></small></p>
+      </footer>
+    </div>
+  </body>
+</html>

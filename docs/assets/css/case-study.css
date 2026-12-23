@@ -1,0 +1,32 @@
+/* 詳細ページだけに読み込み、Minimalテーマの構成・配色を引き継ぐ。 */
+.case-study {
+  color: #444;
+  font-size: 16px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.case-study li + li { margin-top: 0.5em; }
+.case-study-flow { max-width: 640px; margin: 0 0 2em; }
+.case-study-flow > a { display: block; cursor: zoom-in; }
+.case-study-flow img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  padding: 4px;
+  border: 1px solid #aab6c2;
+  border-radius: 6px;
+  background: #fff;
+}
+.case-study-flow > a:hover img,
+.case-study-flow > a:focus-visible img {
+  border-color: #267cb9;
+  box-shadow: 0 0 0 2px #267cb933;
+}
+.case-study-flow figcaption { margin-top: 0.75em; font-size: 14px; }
+.case-study-flow figcaption a { cursor: zoom-in; text-decoration: underline; }
+.case-study a:focus-visible { outline: 2px solid #267cb9; outline-offset: 3px; }
+
+/* Minimalのsection用の余白・罫線を拡大ビューに適用しない。 */
+.pswp__scroll-wrap { margin: 0; padding: 0; border: 0; }

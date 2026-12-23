@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1040" viewBox="0 0 960 1040" role="img" aria-labelledby="title desc">
+  <title id="title">保険契約の外部連携バッチにおける設計方針の転換</title>
+  <desc id="desc">当初は受信した契約変更や外部システムの応答の組み合わせを列挙し、それぞれに対応する処理を定義しようとしていた。変更後は、契約履歴から今後の連携の要否を求め、契約履歴とデータ取得実績から未取得の日を特定し、これらを外部システムへの登録状況と照合して、次に送る要求を判定する。今後の連携が不要でも、未取得の過去データがある場合は登録状態が必要になるため、取得の要否も登録要求と連携停止要求の判定に用いる。</desc>
+  <defs>
+    <marker id="arrow-before" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L12 6L0 12Z" fill="#a16a26"/>
+    </marker>
+    <marker id="arrow-after" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L12 6L0 12Z" fill="#087f70"/>
+    </marker>
+  </defs>
+  <rect width="960" height="1040" fill="#fff"/>
+  <g font-family="Noto Sans CJK JP, Noto Sans JP, Hiragino Kaku Gothic ProN, Yu Gothic, Meiryo, sans-serif" fill="#193049">
+    <!-- 当初の設計：入力の組み合わせごとに処理を定義する。 -->
+    <rect x="24" y="20" width="912" height="338" rx="12" fill="#fff8ed" stroke="#e6cda5" stroke-width="2"/>
+    <text x="44" y="59" font-size="27" font-weight="700" fill="#875914">当初：入力の組み合わせごとに処理を定義</text>
+    <g fill="#fff" stroke="#d9ad5f" stroke-width="2">
+      <rect x="44" y="79" width="276" height="58" rx="8"/>
+      <rect x="342" y="79" width="276" height="58" rx="8"/>
+      <rect x="640" y="79" width="276" height="58" rx="8"/>
+    </g>
+    <g font-size="22" text-anchor="middle">
+      <text x="182" y="115">新たに届いた契約変更</text>
+      <text x="480" y="115">それまでに届いた変更</text>
+      <text x="778" y="115">外部システムの応答</text>
+    </g>
+    <g fill="none" stroke="#a16a26" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M182 137V155H480M778 137V155H480"/>
+      <path d="M480 137V174" marker-end="url(#arrow-before)"/>
+    </g>
+    <rect x="290" y="177" width="380" height="51" rx="8" fill="#f8e3c2" stroke="#d9ad5f" stroke-width="2"/>
+    <text x="480" y="210" text-anchor="middle" font-size="24" font-weight="700" fill="#875914">組み合わせを列挙</text>
+    <g fill="none" stroke="#a16a26" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M480 228V248H146V270" marker-end="url(#arrow-before)"/>
+      <path d="M480 248H369V270" marker-end="url(#arrow-before)"/>
+      <path d="M480 248H591V270" marker-end="url(#arrow-before)"/>
+      <path d="M480 248H814V270" marker-end="url(#arrow-before)"/>
+    </g>
+    <g fill="#fff" stroke="#d9ad5f" stroke-width="2">
+      <rect x="44" y="273" width="204" height="43" rx="6"/>
+      <rect x="267" y="273" width="204" height="43" rx="6"/>
+      <rect x="489" y="273" width="204" height="43" rx="6"/>
+      <rect x="712" y="273" width="204" height="43" rx="6" stroke-dasharray="5 4"/>
+    </g>
+    <g font-size="21" text-anchor="middle" fill="#875914">
+      <text x="146" y="302">場合1の処理</text>
+      <text x="369" y="302">場合2の処理</text>
+      <text x="591" y="302">場合3の処理</text>
+      <text x="814" y="302">…</text>
+    </g>
+    <text x="480" y="344" text-anchor="middle" font-size="21" fill="#875914">考慮すべき条件が増えるたびに、組み合わせも増える</text>
+
+    <!-- 提案した設計：契約履歴・取得実績・連携状況を要求判定に用いる。 -->
+    <rect x="24" y="378" width="912" height="642" rx="12" fill="#f2f8f6" stroke="#bddbd1" stroke-width="2"/>
+    <text x="44" y="418" font-size="27" font-weight="700" fill="#08685b">変更後：DBに保持した情報を照合して要求を判定</text>
+    <rect x="44" y="441" width="872" height="148" rx="9" fill="#edf4fa" stroke="#8298b0" stroke-width="2"/>
+    <text x="66" y="469" font-size="21" font-weight="700">DBに保持する情報</text>
+    <g stroke="#8298b0" stroke-width="2" fill="#fff">
+      <rect x="56" y="481" width="274" height="95" rx="7"/>
+      <rect x="343" y="481" width="274" height="95" rx="7"/>
+      <rect x="630" y="481" width="274" height="95" rx="7"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="193" y="520" font-size="25" font-weight="700">契約履歴</text>
+      <text x="193" y="551" font-size="19" fill="#526579">契約者・保険対象の適用期間</text>
+      <text x="480" y="520" font-size="25" font-weight="700">データ取得実績</text>
+      <text x="480" y="551" font-size="19" fill="#526579">取得が完了した日</text>
+      <text x="767" y="509" font-size="22" font-weight="700">外部システムへの</text>
+      <text x="767" y="534" font-size="22" font-weight="700">登録状況</text>
+      <text x="767" y="561" font-size="19" fill="#526579">応答待ちの要求も管理</text>
+    </g>
+
+    <!-- 契約履歴から今後の連携要否を求め、取得実績との照合で未取得日を特定する。 -->
+    <g fill="none" stroke="#087f70" stroke-width="3" stroke-linejoin="round">
+      <path d="M193 576V635" marker-end="url(#arrow-after)"/>
+      <path d="M193 608H480"/>
+      <path d="M480 576V608H492V635" marker-end="url(#arrow-after)"/>
+      <path d="M767 576V760" marker-end="url(#arrow-after)"/>
+    </g>
+    <g fill="#fff" stroke="#087f70" stroke-width="2">
+      <rect x="44" y="638" width="286" height="80" rx="8"/>
+      <rect x="344" y="638" width="296" height="80" rx="8"/>
+    </g>
+    <g text-anchor="middle" fill="#08685b">
+      <text x="187" y="669" font-size="20">契約履歴から判定</text>
+      <text x="187" y="700" font-size="25" font-weight="700">今後の連携の要否</text>
+      <text x="492" y="669" font-size="20">取得対象期間と実績を照合</text>
+      <text x="492" y="700" font-size="25" font-weight="700">未取得の日を特定</text>
+    </g>
+    <g fill="none" stroke="#087f70" stroke-width="3">
+      <path d="M193 718V760" marker-end="url(#arrow-after)"/>
+      <path d="M492 718V760" marker-end="url(#arrow-after)"/>
+    </g>
+
+    <!-- 各判断材料をまとめて、送信が必要な要求を選ぶ。 -->
+    <rect x="44" y="763" width="872" height="103" rx="9" fill="#fff" stroke="#087f70" stroke-width="2"/>
+    <text x="480" y="800" text-anchor="middle" font-size="26" font-weight="700" fill="#08685b">SQLで照合し、次に送る要求を判定</text>
+    <text x="480" y="838" text-anchor="middle" font-size="21" fill="#08685b">今後の連携が不要でも、未取得データが残っていれば登録状態が必要</text>
+
+    <g fill="none" stroke="#087f70" stroke-width="3" stroke-linejoin="round">
+      <path d="M480 866V890H182V916" marker-end="url(#arrow-after)"/>
+      <path d="M480 890V916" marker-end="url(#arrow-after)"/>
+      <path d="M480 890H778V916" marker-end="url(#arrow-after)"/>
+    </g>
+    <g fill="#cde9df" stroke="#80bbac" stroke-width="2">
+      <rect x="44" y="919" width="276" height="58" rx="8"/>
+      <rect x="342" y="919" width="276" height="58" rx="8"/>
+      <rect x="640" y="919" width="276" height="58" rx="8"/>
+    </g>
+    <g text-anchor="middle" fill="#08685b" font-size="24" font-weight="700">
+      <text x="182" y="956">登録要求</text>
+      <text x="480" y="956">過去データの取得要求</text>
+      <text x="778" y="956">連携停止要求</text>
+    </g>
+    <text x="480" y="1005" font-size="21" text-anchor="middle" fill="#08685b">判定結果に応じて必要な要求だけを送る</text>
+  </g>
+</svg>

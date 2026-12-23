@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>既存の勤怠管理SaaSとExcelによる月次集計の自動化 | ポートフォリオ</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="既存の勤怠管理SaaSとExcelによる月次集計の自動化" />
+<meta property="og:locale" content="ja" />
+<meta name="description" content="新規アプリの開発を求められたが、既存SaaSの利用方法と業務ルールを見直し、約50人分の勤怠集計を一括処理できる仕組みを実現した事例。" />
+<meta property="og:description" content="新規アプリの開発を求められたが、既存SaaSの利用方法と業務ルールを見直し、約50人分の勤怠集計を一括処理できる仕組みを実現した事例。" />
+<link rel="canonical" href="https://kamaoda.github.io/career-portfolio/cases/attendance-automation/" />
+<meta property="og:url" content="https://kamaoda.github.io/career-portfolio/cases/attendance-automation/" />
+<meta property="og:site_name" content="ポートフォリオ" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="既存の勤怠管理SaaSとExcelによる月次集計の自動化" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"新規アプリの開発を求められたが、既存SaaSの利用方法と業務ルールを見直し、約50人分の勤怠集計を一括処理できる仕組みを実現した事例。","headline":"既存の勤怠管理SaaSとExcelによる月次集計の自動化","url":"https://kamaoda.github.io/career-portfolio/cases/attendance-automation/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/career-portfolio/assets/css/style.css?v=">
+    <link rel="stylesheet" href="/career-portfolio/assets/css/site.css">
+
+<link rel="stylesheet" href="/career-portfolio/assets/vendor/photoswipe/photoswipe.css">
+<link rel="stylesheet" href="/career-portfolio/assets/css/case-study.css">
+<script type="module" src="/career-portfolio/assets/js/image-viewer.js"></script>
+
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <div class="wrapper">
+      <header>
+        <p class="site-title"><a href="/career-portfolio/">ポートフォリオ</a></p>
+
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+      </header>
+      <main id="main" tabindex="-1">
+        
+        
+        
+        
+          
+            
+              <article class="case-study">
+  <h1 id="既存の勤怠管理saasとexcelによる月次集計の自動化">既存の勤怠管理SaaSとExcelによる月次集計の自動化</h1>
+
+<h2 id="overview">概要</h2>
+
+<p>前職の社内DX推進業務で、約50人分の残業時間・残業代・有給休暇の月次集計を改善するため、勤怠管理アプリの新規開発を求められました。</p>
+
+<p>まず、メンバーに既に導入済みの勤怠管理SaaSの機能を調べてもらいました。その結果、勤怠の入力ルールを整理し、SaaSで対応できない計算をExcelで補えば、新たにアプリを開発せずとも社内独自の勤務ルールに沿った集計が実現できると判断しました。私はこの方針を提案したうえで、全体設計、メンバーが実装する計算式のレビュー、検証方法や運用方法の検討を担当しました。</p>
+
+<p>社員ごとに手作業で集計・ダブルチェックする運用から全社員分を一括計算する運用に変更し、<strong>担当者1名が入力締め後に通常1時間未満で集計を完了できるようになりました。</strong></p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">項目</span></th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">対象</span></td>
+      <td>社内業務（月次勤怠集計）</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">開発・移行準備期間</span></td>
+      <td>約2か月（Excelの実装は約1か月）</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">私の役割</span></td>
+      <td>解決方針の立案、全体設計、業務ルールの整理、メンバーの指導・レビュー、検証方針の策定</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">主な技術</span></td>
+      <td>勤怠管理SaaS、CSV、Excel関数、条件付き書式</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<nav aria-label="目次">
+
+  <p><strong>目次</strong></p>
+
+  <ul>
+    <li><a href="/career-portfolio/cases/attendance-automation/#overview">概要</a></li>
+    <li><a href="/career-portfolio/cases/attendance-automation/#background">背景と課題</a></li>
+    <li><a href="/career-portfolio/cases/attendance-automation/#approach">解決方針</a></li>
+    <li><a href="/career-portfolio/cases/attendance-automation/#improvements">実施した改善</a></li>
+    <li><a href="/career-portfolio/cases/attendance-automation/#verification">検証</a></li>
+    <li><a href="/career-portfolio/cases/attendance-automation/#migration">本番移行と運用定着</a></li>
+    <li><a href="/career-portfolio/cases/attendance-automation/#results">成果</a></li>
+    <li><a href="/career-portfolio/cases/attendance-automation/#responsibilities">担当範囲</a></li>
+    <li><a href="/career-portfolio/cases/attendance-automation/#reflection">関連するページ</a></li>
+  </ul>
+
+</nav>
+
+<h2 id="background">背景と課題：月次集計の手作業と勤怠データの課題</h2>
+
+<p>従来の勤怠集計は、役員が他業務の合間や休日に行っていました。別の社員に業務を引き継いだ後も手計算や確認作業が多く、他の業務をこなしながら集計を終えるまでに少なくとも2週間かかっていました。社員数は約50人に達しており、今後の増加も考慮して集計方法を見直す必要がありました。</p>
+
+<p>会社では勤怠管理SaaSを導入済みでしたが、社内独自の勤務ルールや例外的な勤怠に対応する必要があり、標準の集計機能を十分に活用できていませんでした。</p>
+
+<h3 id="従来の業務フロー">従来の業務フロー</h3>
+
+<p>勤怠管理SaaSから社員ごとに1か月分のCSVを出力し、既存のExcelに貼り付けて集計していました。</p>
+
+<p>既存のExcelでは勤務時間を時間帯別に分類できましたが、有給休暇の消化時間などは自動計算できませんでした。担当者が社員の入力した勤務区分やメモ欄を読み、日ごとに判断して計算したうえで、別の担当者が全日分の結果をダブルチェックしていました。</p>
+
+<p>これらの作業を社員ごとに繰り返し、最後に全社員分の計算結果を別ファイルに集約していました。</p>
+
+<h3 id="集計処理以外の課題">入力データと計算ルールの課題</h3>
+
+<ul>
+  <li><strong>入力ルールが統一されていない：</strong> 勤務区分やメモ欄の使い方が社員によって異なり、機械的な判定が難しい状態でした。</li>
+  <li><strong>勤務条件に応じた判断が必要：</strong> 社員ごとに所定労働時間が異なるほか、テレワークと出社で遅刻・早退の扱いが異なるなど、社内独自の計算ルールがありました。また、健康診断など、一部の勤怠については人間による個別の判断が必要でした。</li>
+  <li><strong>既存Excelの計算に制約がある：</strong> 固定的な休憩時間を前提としており、分割休憩や勤務途中の中抜けを正しく扱えないケースがありました。</li>
+</ul>
+
+<p>計算処理を自動化するには、入力データの管理方法も見直す必要がありました。</p>
+
+<h2 id="approach">解決方針：既存SaaSの活用と入力・集計方法の見直し</h2>
+
+<p>勤怠管理アプリを新規開発する場合、勤怠計算だけでなく、ログイン機能、アクセス権限の管理、勤怠入力画面なども開発・保守する必要があり、極力避けたいと考えました。既存SaaSには勤怠の記録やCSV出力の機能があったため、まずその機能で対応できる範囲を調べることにしました。</p>
+
+<p>メンバーにSaaSの機能調査と提供会社への仕様確認を任せ、会社が挙げていた課題に対して利用できる機能を検討してもらいました。</p>
+
+<p>調査結果をレビューすると、勤務区分や勤務場所の設定、全社員分のCSV一括出力、複数回の休憩時間の記録など、これまでの運用では十分に活用できていなかった機能が見つかりました。</p>
+
+<p>これらの機能を活用する前提で、次の方針をまとめました。</p>
+
+<ol>
+  <li>勤怠情報の入力・管理には既存SaaSを引き続き使用する。</li>
+  <li>自動集計できるよう、勤務区分や入力ルールを見直す。</li>
+  <li>自社独自の計算処理はExcelで補う。</li>
+  <li>入力内容から判断できない例外は、集計担当者が確認・補正する。</li>
+</ol>
+
+<p>メンバーに経営層向けの提案資料を作成・発表してもらい、新規アプリを開発せずに進める方針について了承を得ました。</p>
+
+<figure class="case-study-flow">
+  <a href="/career-portfolio/assets/images/attendance-workflow-before-after.svg" data-pswp-width="1600" data-pswp-height="1200">
+    <img src="/career-portfolio/assets/images/attendance-workflow-before-after.svg" alt="改善前は社員ごとに日付単位の判断・手計算・ダブルチェックを繰り返す。改善後は全社員分を一括計算し、例外のみ確認・補正する勤怠集計業務フロー。" width="1600" height="1200" />
+  </a>
+  <figcaption><a href="/career-portfolio/assets/images/attendance-workflow-before-after.svg" data-pswp-width="1600" data-pswp-height="1200">図を拡大表示する</a></figcaption>
+</figure>
+
+<h2 id="improvements">実施した改善</h2>
+
+<h3 id="1-勤務区分と入力ルールを再設計し曖昧な入力を減らす">1. 勤務区分と入力ルールの見直し</h3>
+
+<p>従来の勤務区分には曖昧な項目（例：「その他」など）があり、実際の勤務状況を正確に表現できないケースがありました。また、同じ勤務状況でも社員によって入力方法が異なり、メモ欄の自由記述を読まなければ判断できないこともありました。</p>
+
+<p>そこで勤務区分を整理し、ごく一部の例外を除いて入力方法が統一されるようにしました。</p>
+
+<h4 id="例勤務区分の整理">例（勤務区分の整理）</h4>
+
+<ul>
+  <li>従来: 「遅刻」「早退」の勤務区分はあったが、同じ日に遅刻と早退をした場合や、中抜け・分割休憩をした場合に、どの区分を選ぶべきかが決まっていなかった。</li>
+  <li>解決方法: 出勤した日の勤務区分を「出勤」に統一し、遅刻・早退・中抜け・分割休憩などは、勤務や休憩の開始・終了時刻から自動判定することにした。</li>
+</ul>
+
+<h3 id="2-全社員分を一括計算するexcelを設計">2. 全社員分を一括計算するExcelの設計</h3>
+
+<p>既存SaaSには全社員分の勤怠データをCSVで一括出力する機能がありましたが、従来は社員別に計算する運用だったため活用されていませんでした。</p>
+
+<p>そこで、全社員分のCSVを一度に取り込み、社員ごとの勤務条件に応じて自動計算するExcelを作成しました。</p>
+
+<p>Excelの全体構成は、必要なデータと計算結果の受け渡しが分かるよう、<strong>入力・計算処理・出力の3つに分けて設計</strong>しました。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">区分</span></th>
+      <th>主なシート</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">入力</span></td>
+      <td>全社員分の勤怠CSV、社員別の勤務条件、有給休暇残高、残業代計算用の時間単価</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">計算処理</span></td>
+      <td>勤務区分・勤務場所・勤務時間・休憩時間などに応じた残業・有給計算</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">出力</span></td>
+      <td>社員別の残業時間・残業代・有給休暇残高</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<figure class="case-study-flow">
+  <a href="/career-portfolio/assets/images/attendance-excel-architecture.svg" data-pswp-width="1600" data-pswp-height="1290">
+    <img src="/career-portfolio/assets/images/attendance-excel-architecture.svg" alt="全社員分の勤怠CSV・勤務条件・有給休暇残高・時間単価を入力し、Excel関数で計算して残業時間・残業代・有給休暇残高を出力する構成。有給休暇残高は翌月の入力へ引き継ぐ。" width="1600" height="1290" />
+  </a>
+  <figcaption><a href="/career-portfolio/assets/images/attendance-excel-architecture.svg" data-pswp-width="1600" data-pswp-height="1290">図を拡大表示する</a></figcaption>
+</figure>
+
+<p>社内でVBAを扱える社員は限られていました。必要な計算はExcel関数だけで実現できるため、保守のことも考え、VBAは使わないことにしました。</p>
+
+<p>残業代の計算では、所定時間外労働・法定時間外労働・深夜労働などを区別し、社員ごとの勤務条件や社内ルールを反映しています。また、休憩時間は固定の時間帯を前提とせず、SaaSから出力される複数の休憩開始・終了時刻を使って計算します。</p>
+
+<p>また、<strong>有給休暇残高の出力形式を翌月の入力形式に揃え、コピー＆ペーストで引き継げる構成</strong>としました。</p>
+
+<p>詳細な計算処理は主にメンバーが実装しました。私は、複雑な式でも依存関係を追いやすいよう、データの参照方向をできるだけ統一するなどの実装方針を共有し、レビューを行いました。</p>
+
+<h3 id="3-人間の判断が必要な例外を自動化せず明示する">3. 手動確認が必要な例外処理</h3>
+
+<p>健康診断など、勤務していない時間の理由によって有給消化時間が変わるケースは、勤怠データだけでは一意に判断できませんでした。</p>
+
+<p>こうした例外については、集計担当者が判断した値を入力できる欄を設けました。手入力が必要なセルは黄色で表示し、値を入力すると緑色に変わります。未対応の項目が残っている場合は出力シートにも警告を表示するため、担当者は確認が必要な箇所を把握できます。</p>
+
+<h2 id="verification">検証：過去約1年分の実データによる新旧比較</h2>
+
+<p>計算処理の実装後は、Excel関数のレビューと、あらかじめ用意した勤務パターンによるテストを行いました。</p>
+
+<p>ただし、勤務区分・勤務場所・休憩時間・社員ごとの勤務条件などの組み合わせが多く、<strong>開発者が想定したテストケースだけで十分な網羅性を確保するのは難しい</strong>と判断しました。</p>
+
+<p>そこで、過去約1年分の実際の勤怠データを新しい入力形式に変換し、従来方式と新方式の計算結果を比較しました。</p>
+
+<p>計算結果が一致しない場合は、従来のExcelにも誤りがある可能性を考え、給与規定などを確認してどちらの計算が正しいかを調べました。</p>
+
+<p>その過程で、次のような問題が見つかりました。</p>
+
+<ul>
+  <li><strong>新しいExcelに未反映だった業務ルール：</strong> 客先ごとに異なる所定勤務時間について、特定の社員にだけ適用される計算ルールがありました。</li>
+  <li><strong>従来方式の計算上の問題：</strong> 分割休憩や勤務途中の中抜けを、従来のExcelでは適切に計算できていないケースがありました。</li>
+</ul>
+
+<p>確認した勤務ルールに合わせて、新しい計算仕様やExcelの式を修正しました。</p>
+
+<h2 id="migration">本番移行と運用定着</h2>
+
+<p>Excelの実装には約1か月、移行準備を含めると全体で約2か月を要しました。</p>
+
+<p>メンバーに移行計画と手順書の作成を任せ、私はSaaSの設定変更、新しい入力ルールの社内周知、移行リハーサルなどの計画をレビューしました。社員向けには新しい入力方法を説明するフローチャートを作成し、質問があった内容はQ&amp;Aとして追加しました。集計担当者向けにはExcelの操作や例外処理の手順書を用意しました。</p>
+
+<p>また、社員への周知では、変更日や重要事項が見落とされないよう、メールのタイトルや本文の視認性にも配慮しました。</p>
+
+<p>本番切り替えは大きな問題なく完了し、社員からの問い合わせもほとんどありませんでした。</p>
+
+<p><strong>本番移行後も約3か月間は従来方式との並行運用を継続</strong>し、計算結果に差異が生じた場合は原因を確認しました。</p>
+
+<p>その後、計算式の修正が必要になったことはありましたが、日常的な改修はほとんど発生しませんでした。</p>
+
+<h2 id="results">成果</h2>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">項目</span></th>
+      <th>改善前</th>
+      <th>改善後</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">対象人数</span></td>
+      <td>約50人</td>
+      <td>約50人</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">集計方法</span></td>
+      <td>社員ごとに個別計算・確認</td>
+      <td>全社員分を一括計算</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">手動作業</span></td>
+      <td>日付ごとの判断・手計算と全日分のダブルチェック</td>
+      <td>自動判定できない例外のみ補正</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">担当体制</span></td>
+      <td>2名によるダブルチェック</td>
+      <td>1名で集計</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">システム構成</span></td>
+      <td>既存SaaSと社員別Excelによる手動集計</td>
+      <td>既存SaaSと一括計算用Excel</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>変更後は、入力締め後の集計を通常1時間未満で終えられるようになりました。全社員分を一括計算するため、社員数が増えても集計担当者の作業はほとんど増えません。また、既存SaaSを継続利用したことで、新たに認証やアカウント管理などの機能を開発・運用する必要もありませんでした。</p>
+
+<p>入力ルールと集計方法を見直した結果、社員ごとの勤務条件や複数回の休憩も計算に反映できるようになりました。過去約1年分のデータを使った新旧比較では、従来の計算の誤りや、見落としていた業務ルールも見つかりました。これらを修正し、本番移行後も約3か月間は並行運用を続けました。その後は日常的な改修もほとんど発生しませんでした。</p>
+
+<h2 id="responsibilities">担当範囲</h2>
+
+<p><strong>私が主に担当したこと</strong></p>
+
+<ul>
+  <li>既存SaaSの活用による代替方針の立案</li>
+  <li>メンバーによる機能調査・課題分析・経営層向け提案の指導とレビュー</li>
+  <li>勤務区分や例外処理など、業務ルールの整理</li>
+  <li>全体設計と実装方針の決定</li>
+  <li>計算式のレビュー、検証方針の策定</li>
+  <li>本番移行計画・運用手順のレビュー</li>
+</ul>
+
+<p><strong>担当メンバーが主に担当したこと</strong></p>
+
+<ul>
+  <li>既存SaaSの機能調査、提供元への問い合わせ</li>
+  <li>経営層向けの提案資料作成・発表</li>
+  <li>Excel関数による詳細な計算処理の実装</li>
+  <li>テストデータの作成・検証</li>
+  <li>本番移行計画や操作手順書の作成</li>
+</ul>
+
+<p>集計業務の運用変更や確認体制の見直しは、業務部門の判断・協力のもとで進めました。</p>
+
+<h2 id="reflection">関連するページ</h2>
+
+<p><a href="/career-portfolio/principles/#新しく作る前に手間がかかる理由を調べる">開発に対する考え方：必要な作業と省ける作業の見極め</a></p>
+
+<hr />
+
+<p><em>本記事では業務内容を一般化し、使用したSaaSの製品名、個人情報、具体的な給与情報、社内固有の制度の詳細は省略しています。</em></p>
+
+<p><a href="/career-portfolio/cases/">実績一覧に戻る</a></p>
+
+</article>
+
+            
+          
+        
+      </main>
+      <footer>
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+        
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist" target="_blank" rel="noopener">orderedlist</a></small></p>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,254 @@
+body {
+  margin: 0;
+  padding: 0 clamp(16px, 4vw, 48px);
+  border-top: 4px solid #17665f;
+  color: #273849;
+  font: 16px/1.85 -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+}
+
+body a { color: #115f86; text-underline-offset: .2em; }
+body a:hover, body a:focus { color: #084565; text-decoration: underline; font-weight: inherit; }
+body a:focus-visible { outline: 3px solid #11736a; outline-offset: 3px; }
+main a { text-decoration: underline; text-decoration-color: #9cbdce; }
+main strong, main h1, main h2, main h3, main h4 { color: #172d42; }
+main p, main ul, main ol { margin: 0 0 1em; }
+main ul, main ol { padding-left: 1.5em; }
+main li + li { margin-top: .4em; }
+main h4 { margin: 1.6em 0 .6em; font-size: 1.05em; }
+main [id] { scroll-margin-top: 1.5rem; }
+main blockquote {
+  margin: 0 0 1.5rem;
+  padding: .8rem 1rem;
+  background: #f0f7f6;
+  border-left: 3px solid #17665f;
+  font-style: normal;
+}
+main blockquote p:last-child { margin-bottom: 0; }
+main pre { max-width: 100%; box-sizing: border-box; overflow-x: auto; }
+.skip-link { position: absolute; left: 1rem; top: -5rem; background: white; padding: .4rem; }
+.skip-link:focus { top: .25rem; }
+.profile-links { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; font-weight: 600; }
+.profile-links a { padding: .3rem 0; }
+
+div.wrapper {
+  width: auto;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.wrapper > header,
+.wrapper > footer {
+  float: none;
+  position: static;
+  width: auto;
+}
+
+.wrapper > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.site-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.site-title a { color: #172d42; }
+.site-nav a { display: inline-block; padding: 6px 0; color: #34495e; }
+.site-nav ul {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a[aria-current] {
+  color: #17665f;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.wrapper > main {
+  padding: clamp(20px, 4vw, 40px) 0;
+  overflow-wrap: anywhere;
+}
+
+.wrapper > main h1,
+.wrapper > main h2,
+.wrapper > main h3 {
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.wrapper > main h1 {
+  margin: 0 0 20px;
+  font-size: clamp(26px, 4vw, 32px);
+}
+
+.wrapper > main h2 {
+  margin: 36px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #d5dbe1;
+  font-size: clamp(20px, 3vw, 23px);
+}
+
+.wrapper > main h3 {
+  margin: 24px 0 8px;
+  font-size: 18px;
+}
+
+/* 列幅を保ったまま、狭い画面では表の中だけ横にスクロールする。 */
+.table-scroll {
+  max-width: 100%;
+  margin: 0 0 24px;
+  overflow-x: auto;
+  border: 1px solid #d5dbe1;
+  border-radius: 6px;
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid #267cb9;
+  outline-offset: 3px;
+}
+
+.table-scroll > table {
+  width: 100%;
+  min-width: 600px;
+  margin: 0;
+  table-layout: auto;
+  border-collapse: collapse;
+}
+
+.table-scroll th,
+.table-scroll td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #d5dbe1;
+  vertical-align: top;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.table-scroll th {
+  background: #eef2f6;
+  color: #222;
+  font-weight: 700;
+}
+
+/* 左列は内容に必要な幅だけ確保し、残りを説明・比較の列に使う。 */
+.table-scroll th:first-child,
+.table-scroll td:first-child { width: 1%; }
+
+.table-key {
+  display: block;
+  width: max-content;
+  max-width: clamp(10rem, 28vw, 22rem);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.table-scroll tbody tr:nth-child(even) { background: #f8fafc; }
+.table-scroll tbody tr:last-child td { border-bottom: 0; }
+
+.case-card {
+  padding: 16px clamp(12px, 3vw, 20px);
+  border: 1px solid #d5dbe1;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.case-card + .case-card {
+  margin-top: 16px;
+}
+
+.wrapper > main .case-card > h2 {
+  margin: 0 0 8px;
+  border: 0;
+  padding: 0;
+  font-size: 1.16rem;
+}
+
+.wrapper > main .case-card > h3 {
+  margin-top: 0;
+}
+
+.case-card > p {
+  margin: 0 0 12px;
+}
+
+.case-card > p:last-child {
+  margin-bottom: 0;
+}
+
+.wrapper > footer {
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.wrapper > footer .site-nav {
+  margin-bottom: 16px;
+}
+
+.case-study nav[aria-label="目次"] {
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  background: #f5f8fa;
+}
+.case-study nav[aria-label="目次"] p { margin-bottom: .4rem; }
+.case-study nav[aria-label="目次"] ul { margin: 0; }
+.profile td:nth-child(2) { min-width: 8em; }
+.wrapper > footer { font-size: .94rem; }
+.wrapper > footer p { margin: 0 0 .6rem; }
+
+@media screen and (max-width: 680px) {
+  .wrapper > header { padding: 10px 0; }
+  .site-nav ul { gap: 0 14px; font-size: .92rem; }
+  .site-nav a { padding: 7px 0; }
+  .wrapper > main h2 { margin-top: 28px; }
+  .table-scroll th, .table-scroll td { padding: 9px 10px; }
+  /* 2列の表は画面内で折り返し、比較用の多列表は横スクロールを維持する。 */
+  .table-scroll table:not(:has(th:nth-child(3))) { min-width: 0; }
+  .table-scroll table:not(:has(th:nth-child(3))) .table-key { max-width: 28vw; }
+
+  /* 職務経歴・技術一覧は1レコードずつ縦に読む。列見出しは読み上げ用に残す。 */
+  .profile .table-scroll > table { min-width: 0; display: block; }
+  .profile thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .profile tbody { display: block; }
+  .profile tbody tr { display: block; padding: 12px 14px; }
+  .profile .table-scroll td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    text-align: left !important;
+    border: 0;
+  }
+  .profile .table-key { width: auto; max-width: none; font-weight: 700; }
+  .profile-links { column-gap: 1rem; }
+  .profile td:nth-child(2) { color: #17665f; font-weight: 600; }
+  .profile td:last-child { margin-top: .25rem; }
+}
+
+@media print {
+  body { padding: 0; border: 0; font-size: 11pt; }
+  .wrapper > header, .wrapper > footer, .skip-link, .profile-links { display: none; }
+  .wrapper > main { padding: 0; }
+  .table-scroll { overflow: visible; }
+  .table-scroll > table { min-width: 0; }
+  main h1, main h2, main h3, main h4 { break-after: avoid; }
+  tr, figure { break-inside: avoid; }
+}

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>統計データAPIの設計とデータマート更新方式の試作 | ポートフォリオ</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="統計データAPIの設計とデータマート更新方式の試作" />
+<meta property="og:locale" content="ja" />
+<meta name="description" content="データ利活用サービスの統計データ提供APIを設計し、PostgreSQLのパーティションを利用したデータマート更新方式をPythonで試作・検証した事例。" />
+<meta property="og:description" content="データ利活用サービスの統計データ提供APIを設計し、PostgreSQLのパーティションを利用したデータマート更新方式をPythonで試作・検証した事例。" />
+<link rel="canonical" href="https://kamaoda.github.io/career-portfolio/cases/statistics-api-data-mart/" />
+<meta property="og:url" content="https://kamaoda.github.io/career-portfolio/cases/statistics-api-data-mart/" />
+<meta property="og:site_name" content="ポートフォリオ" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="統計データAPIの設計とデータマート更新方式の試作" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"データ利活用サービスの統計データ提供APIを設計し、PostgreSQLのパーティションを利用したデータマート更新方式をPythonで試作・検証した事例。","headline":"統計データAPIの設計とデータマート更新方式の試作","url":"https://kamaoda.github.io/career-portfolio/cases/statistics-api-data-mart/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/career-portfolio/assets/css/style.css?v=">
+    <link rel="stylesheet" href="/career-portfolio/assets/css/site.css">
+
+<link rel="stylesheet" href="/career-portfolio/assets/vendor/photoswipe/photoswipe.css">
+<link rel="stylesheet" href="/career-portfolio/assets/css/case-study.css">
+<script type="module" src="/career-portfolio/assets/js/image-viewer.js"></script>
+
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <div class="wrapper">
+      <header>
+        <p class="site-title"><a href="/career-portfolio/">ポートフォリオ</a></p>
+
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+      </header>
+      <main id="main" tabindex="-1">
+        
+        
+        
+        
+          
+            
+              <article class="case-study">
+  <h1 id="統計データapiの設計とデータマート更新方式の試作">統計データAPIの設計とデータマート更新方式の試作</h1>
+
+<p>データ利活用サービスの新規開発で、複数の統計データ提供APIと、そのためのデータ集計・管理機能の要件定義・設計を担当しました。</p>
+
+<p>APIについては、インターフェースと統計データを取得するSQLを設計しました。また、データ集計・管理機能では、再集計時にAPIが参照するデータをどう入れ替えるかが課題でした。そこで、集計結果を保持するデータマートを期間ごとに分け、再集計した期間のデータだけを差し替える方法をPythonとPostgreSQLで試作しました。試作で確認した手順は設計書に反映しました。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">項目</span></th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">期間</span></td>
+      <td>2020年</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">私の役割</span></td>
+      <td>複数サブシステムの主担当として要件定義・設計・技術検証・協力会社の成果物レビュー</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">主な技術</span></td>
+      <td>SQL、PostgreSQL、Python、AWS</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h2 id="統計データapiの要件定義設計">統計データAPIの要件定義・設計</h2>
+
+<p>複数のAPIについて、リクエストで受け付ける条件とレスポンスの形式を定めました。また、統計データの取得処理については、実際のテーブル名とカラム名を使ったSQLを設計書に記載しました。APIの提供に関わる管理機能も設計しました。</p>
+
+<p>これらの設計をもとに、リクエストで指定された条件に応じてWHERE句を組み立て、SQLをアプリケーションに組み込む作業は協力会社が担当しました。</p>
+
+<h2 id="集計済みデータを保持するデータマートの更新方式">集計済みデータの参照・更新方式</h2>
+
+<h3 id="参照用データと集計処理の分離">参照用データと集計処理の分離</h3>
+
+<p>APIのリクエストを受けるたびにデータウェアハウス（DWH）に蓄積された大量のデータを集計していると、応答に時間がかかるおそれがあります。そこで、DWHのデータをあらかじめ集計してデータマートに保存し、APIからは集計済みのデータを参照する構成にしました。</p>
+
+<figure class="case-study-flow">
+  <a href="/career-portfolio/assets/images/statistics-api-data-mart-overview.svg" data-pswp-width="960" data-pswp-height="480">
+    <img src="/career-portfolio/assets/images/statistics-api-data-mart-overview.svg" alt="バッチでDWHのデータを事前集計し、結果をデータマートに格納する。APIはリクエストのたびにDWHを集計せず、データマートから集計済みのデータをSQLで取得して利用者に返す構成の概念図。" width="960" height="480" />
+  </a>
+  <figcaption><a href="/career-portfolio/assets/images/statistics-api-data-mart-overview.svg" data-pswp-width="960" data-pswp-height="480">図を拡大表示する</a></figcaption>
+</figure>
+
+<h3 id="パーティションの差替手順">パーティションを利用した更新方式と差替手順</h3>
+
+<p>この構成では、集計バッチを再実行した際に、その日時に対応する集計結果をすべて入れ替える必要があります。APIが参照するテーブルで古いデータを削除し、新しいデータを登録すると、その間の検索に影響するおそれがあります。</p>
+
+<p>そこで、<strong>データの登録やインデックスの作成は別のテーブルで済ませておき、準備が整ったところで対象期間のパーティションを差し替える</strong>方法を検討しました。</p>
+
+<p>具体的には、データマートのテーブルを日付・時刻に基づいてパーティションに分割し、再集計した期間のデータを次の手順で入れ替える設計にしました。</p>
+
+<ol>
+  <li>DWHで対象期間のデータを再集計し、集計結果をファイルに出力する。</li>
+  <li>データマート本体とは別に新しいテーブルを作成し、ファイルから集計結果をロードする。</li>
+  <li>集約に使用するキーに基づいてデータを物理的に並べ替え（クラスタリング）、その後、参照時の集約や検索に必要なインデックスを作成する。</li>
+  <li>データマート本体をロックし、対象期間の既存パーティションを外して、新しいテーブルをパーティションとして取り付ける。その後、ロックを解除する。</li>
+</ol>
+
+<p>下図では、期間Bのデータを再集計する場合を例に、新テーブルを準備する間は既存のデータを参照先に残し、準備後に期間Bのパーティションだけを差し替える流れを示します。</p>
+
+<figure class="case-study-flow">
+  <a href="/career-portfolio/assets/images/statistics-api-data-mart-partition-switch.svg" data-pswp-width="960" data-pswp-height="900">
+    <img src="/career-portfolio/assets/images/statistics-api-data-mart-partition-switch.svg" alt="DWHで期間Bのデータを再集計してファイルに出力し、独立した新テーブルへロードする。クラスタリングを行い、その後インデックスを作成してから、データマート内の期間Bのパーティションだけを準備済みテーブルに取り替える。期間AとCは変更しない。切替時の検索への影響や所要時間は未検証。" width="960" height="900" />
+  </a>
+  <figcaption><a href="/career-portfolio/assets/images/statistics-api-data-mart-partition-switch.svg" data-pswp-width="960" data-pswp-height="900">図を拡大表示する</a></figcaption>
+</figure>
+
+<h3 id="プロトタイプで確認した範囲">プロトタイプで確認した範囲</h3>
+
+<p>この方式を採用するにあたり、データの投入とインデックスの作成を済ませたテーブルを後からパーティションとして取り付けられるかを確認するため、Pythonで一連の処理を試作しました。PostgreSQLで実際に取り付けまで行い、その手順を設計書に記載しました。</p>
+
+<p>ただし、検索と差し替えが重なったときにAPIの応答にどの程度影響するか、実際のデータ量で何分かかるかまでは検証していません。本番向けの更新処理の実装とテストは協力会社が担当しました。</p>
+
+<h2 id="aws構成設計と担当範囲">AWS構成設計と担当範囲</h2>
+
+<p>このほか、AWS上で稼働するアプリケーションの構成と、AWSリソースの設定内容も設計しました。AWSリソースの構築自体は協力会社が担当しました。</p>
+
+<p>また、DB製品の特性を踏まえたテーブル設計のレビューや、協力会社が作成した設計書・コードのレビューも担当しました。</p>
+
+<h2 id="results">成果と実装の担当範囲</h2>
+
+<p>複数の統計データ提供APIの仕様とSQLを設計書にまとめました。データマートの更新についても、事前に準備したテーブルをパーティションとして取り付ける方法を試作で確認し、更新手順を設計書に反映しました。</p>
+
+<p>私は要件定義・設計、試作による技術検証、成果物のレビューを担当し、協力会社がその設計をもとにAWSリソースの構築と本番向け処理の実装・テストを行いました。パーティションの差し替えによる本番環境での応答時間への影響までは確認していません。</p>
+
+<hr />
+
+<p><em>本記事では、顧客固有の業務内容やAPI仕様、実際のデータ構造を一般化して記載しています。</em></p>
+
+<p><a href="/career-portfolio/about/#data-service-development">職務経歴の該当プロジェクトを見る</a></p>
+
+<p><a href="/career-portfolio/cases/">実績一覧に戻る</a></p>
+
+</article>
+
+            
+          
+        
+      </main>
+      <footer>
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+        
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist" target="_blank" rel="noopener">orderedlist</a></small></p>
+      </footer>
+    </div>
+  </body>
+</html>

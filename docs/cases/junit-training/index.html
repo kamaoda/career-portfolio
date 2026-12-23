@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Claude Codeを活用した実習中心のJUnit研修教材の作成・導入 | ポートフォリオ</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Claude Codeを活用した実習中心のJUnit研修教材の作成・導入" />
+<meta property="og:locale" content="ja" />
+<meta name="description" content="座学中心だった新人向けJUnit研修を見直し、Claude Codeで8段階の教材を作成。DockerとVS Code Dev Containersによる実行環境を整え、事前の試行と改善を経て新人研修に導入した事例。" />
+<meta property="og:description" content="座学中心だった新人向けJUnit研修を見直し、Claude Codeで8段階の教材を作成。DockerとVS Code Dev Containersによる実行環境を整え、事前の試行と改善を経て新人研修に導入した事例。" />
+<link rel="canonical" href="https://kamaoda.github.io/career-portfolio/cases/junit-training/" />
+<meta property="og:url" content="https://kamaoda.github.io/career-portfolio/cases/junit-training/" />
+<meta property="og:site_name" content="ポートフォリオ" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Claude Codeを活用した実習中心のJUnit研修教材の作成・導入" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"座学中心だった新人向けJUnit研修を見直し、Claude Codeで8段階の教材を作成。DockerとVS Code Dev Containersによる実行環境を整え、事前の試行と改善を経て新人研修に導入した事例。","headline":"Claude Codeを活用した実習中心のJUnit研修教材の作成・導入","url":"https://kamaoda.github.io/career-portfolio/cases/junit-training/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/career-portfolio/assets/css/style.css?v=">
+    <link rel="stylesheet" href="/career-portfolio/assets/css/site.css">
+
+<link rel="stylesheet" href="/career-portfolio/assets/vendor/photoswipe/photoswipe.css">
+<link rel="stylesheet" href="/career-portfolio/assets/css/case-study.css">
+<script type="module" src="/career-portfolio/assets/js/image-viewer.js"></script>
+
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <div class="wrapper">
+      <header>
+        <p class="site-title"><a href="/career-portfolio/">ポートフォリオ</a></p>
+
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+      </header>
+      <main id="main" tabindex="-1">
+        
+        
+        
+        
+          
+            
+              <article class="case-study">
+  <h1 id="claude-codeを活用した実習中心のjunit研修教材の作成導入">Claude Codeを活用した実習中心のJUnit研修教材の作成・導入</h1>
+
+<p>前職の新人向けJUnit研修は座学中心で、実際にテストコードを書いて実行する機会が限られていました。
+そこでClaude Codeを活用し、解説資料・サンプルコード・演習問題・実行環境を備えた実習中心の教材をゼロから作成し、新人研修に導入しました。</p>
+
+<h2 id="従来の研修の課題">従来の研修の課題</h2>
+
+<p>従来のJUnit研修は2日間の座学が中心でした。
+演習問題もありましたが、サンプルコードや実行環境が十分に用意されておらず、結局は現場配属後に既存のテストコードを見て改めて学び直すしかない状況になっていました。</p>
+
+<p>また、講師はJUnitの実務経験よりも客先業務の稼働状況を優先して選ばれることが多く、年度によって知識や指導内容にばらつきがありました。</p>
+
+<p>これらの課題に対し、コーディングエージェントを活用すれば、講師の経験に依存しにくい、実習中心の体系的な教材を用意できると考えました。</p>
+
+<h2 id="カリキュラムの設計とclaude-codeとの協働">カリキュラムの設計とClaude Codeとの協働</h2>
+
+<p>まずClaude Codeと相談しながら、学習内容と学習順序を決定しました。
+自社が参画するプロジェクトで実際に使われている技術を優先し、例えばアサーションには実務で利用機会の多かったAssertJを採用しました。</p>
+
+<p>完成形のイメージを明確に伝えるため、ステップ1の途中までを自分で作成しました（サンプルコード・テストコード・解説文書）。
+その見本をもとに、同じ方針で残りの教材を作成するよう依頼したところ、Claude Codeは見本に沿った形式で続きを生成してくれました。</p>
+
+<p>その後、生成された教材を実際に操作しながら「このメソッドを使った検証を追加してほしい」「ここはもう少し丁寧に説明してほしい」といったフィードバックを繰り返し行い、教材を完成させていきました。</p>
+
+<p>最終的に、以下の8段階で構成される教材を用意しました。</p>
+
+<div class="table-scroll" role="region" aria-label="データ表" tabindex="0"><table>
+  <thead>
+    
+            
+          
+            
+              <tr>
+      <th><span class="table-key">ステップ</span></th>
+      <th>学習内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">1</span></td>
+      <td>JUnitの基本操作</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">2</span></td>
+      <td>AssertJによるアサーション</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">3</span></td>
+      <td>パラメータ化テスト</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">4</span></td>
+      <td>テストのライフサイクル</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">5</span></td>
+      <td>Mockitoとテストダブルの基礎</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">6</span></td>
+      <td>Mockitoの応用</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">7</span></td>
+      <td>アンチパターン</td>
+    </tr>
+    
+            
+          
+            
+              <tr>
+      <td><span class="table-key">8</span></td>
+      <td>Spring Bootの統合テスト</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>アサーションやモックの使い方に加え、テスト間の依存関係や過剰なモックなど、避けるべき実装パターンも学習内容に含めました。</p>
+
+<h2 id="自習できる教材と実行環境の整備">自習できる教材と実行環境の整備</h2>
+
+<p>講師の経験に左右されずに学習を進められるよう、受講者が解説資料を読み、サンプルコードを実行しながら自習できる形式にしました。</p>
+
+<p>また、DockerとVS Code Dev Containersを利用し、JavaやGradleの実行環境も用意しました。
+受講者はリポジトリをクローンしてコンテナを起動すれば、すぐにサンプルコードの実行や演習を始められます。</p>
+
+<h2 id="研修前の試行と教材の改善">研修前の試行と教材の改善</h2>
+
+<p>新人研修で使用する前に、JUnitによるテストコード作成経験のない社員に教材を試してもらいました。</p>
+
+<p>不明点や改善要望などのフィードバックを受け、Claude Codeを使って解説資料や演習問題を修正しました。
+例えば、演習用テストコードのひな形に、検証すべき内容やアサーションの書き方のヒントを追加しています。</p>
+
+<h2 id="成果">成果</h2>
+
+<p>従来は実行環境の準備が難しく、一度もテストコードを実行できないまま研修が終わる年度もありました。
+新しい教材を導入したことで、新人は実際にテストコードを実行しながら学習できるようになりました。</p>
+
+<p>受講者からは「コードの実行をすぐに試せるのが新鮮だった」という声もありました。</p>
+
+<hr />
+
+<p><a href="/career-portfolio/cases/">実績一覧に戻る</a></p>
+
+</article>
+
+            
+          
+        
+      </main>
+      <footer>
+        <nav class="site-nav" aria-label="主要ページ">
+  <ul>
+    <li><a href="/career-portfolio/">トップ</a></li>
+    <li><a href="/career-portfolio/about/">職務経歴</a></li>
+    <li><a href="/career-portfolio/skills/">技術スタック</a></li>
+    <li><a href="/career-portfolio/cases/" aria-current="location">実績一覧</a></li>
+    <li><a href="/career-portfolio/principles/">開発に対する考え方</a></li>
+  </ul>
+</nav>
+
+        
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist" target="_blank" rel="noopener">orderedlist</a></small></p>
+      </footer>
+    </div>
+  </body>
+</html>
